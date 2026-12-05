@@ -20,21 +20,13 @@ import {
 
 export type AiEngineMode = 'gemini_live' | 'deterministic_fallback';
 
+declare const __GEMINI_API_KEY__: string | undefined;
+
 export const GEMINI_FLASH_MODEL = 'gemini-2.5-flash';
 const GEMINI_VOICE_MODEL = GEMINI_FLASH_MODEL;
 
 function resolveRuntimeGeminiKey(): string {
-  let raw = '';
-  try {
-    raw =
-      import.meta.env.VITE_GEMINI_API_KEY ||
-      process.env.GEMINI_API_KEY ||
-      process.env.API_KEY ||
-      '';
-  } catch {
-    raw = import.meta.env.VITE_GEMINI_API_KEY || '';
-  }
-  const apiKey = String(raw || '').trim();
+  const apiKey = (typeof __GEMINI_API_KEY__ !== 'undefined' ? __GEMINI_API_KEY__ : '').trim();
   if (!apiKey || apiKey === 'MY_GEMINI_API_KEY' || apiKey.length < 10) {
     return '';
   }
