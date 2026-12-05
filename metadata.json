@@ -1,0 +1,6 @@
+{
+  "name": "TVARITA 2.0",
+  "description": "Autonomous Micro-Merchant & Informal Credit Engine — Voice-first multilingual retail counter, automated order fulfillment, and recurring Khata Autopay ledger.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
