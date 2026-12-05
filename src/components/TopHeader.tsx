@@ -4,6 +4,7 @@ import {
   ChevronDown,
   Globe,
   LogOut,
+  RotateCcw,
   Search,
 } from 'lucide-react';
 import { useTvarita } from '../context/TvaritaContext';
@@ -36,6 +37,7 @@ export function TopHeader() {
     setSellerTab,
     setCustomerLocationModalOpen,
     switchRole,
+    resetDemo,
     signOut,
   } = useTvarita();
 
@@ -203,6 +205,18 @@ export function TopHeader() {
               {isSeller ? 'Switch to Customer' : 'Switch to Seller'}
             </span>
             <span className="sm:hidden">{isSeller ? 'Customer' : 'Seller'}</span>
+          </button>
+
+          {/* Subtle One-Click Reset Demo Button */}
+          <button
+            type="button"
+            onClick={resetDemo}
+            aria-label="Reset Demo"
+            title="Clear cached session and reload clean demo data"
+            className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 sm:px-3 text-xs font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-900 transition-colors whitespace-nowrap"
+          >
+            <RotateCcw className="h-3.5 w-3.5 shrink-0" />
+            <span className="hidden md:inline">Reset Demo</span>
           </button>
 
           {/* Element 4: Sign Out Icon Button */}

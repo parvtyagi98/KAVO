@@ -60,8 +60,8 @@ import {
   type DisambiguatedStockRow,
 } from '../lib/stockFilingAgents';
 
-const STORAGE_KEY = 'kavo_v1_state_p1';
-const LEGACY_KEYS = ['tvarita_v2_state_p3', 'tvarita_v2_state_p2', 'tvarita_v2_state_p1'];
+const STORAGE_KEY = 'kavo_demo_state_v3';
+const LEGACY_KEYS = ['kavo_v1_state_p1', 'tvarita_v2_state_p3', 'tvarita_v2_state_p2', 'tvarita_v2_state_p1'];
 
 interface PersistedState {
   theme: ThemeMode;
@@ -145,9 +145,15 @@ function normalizeSellerTab(tab: unknown): SellerTab {
 function loadState(): PersistedState {
   const defaults = getDefaultState();
   try {
-    const raw =
-      localStorage.getItem(STORAGE_KEY) ||
-      LEGACY_KEYS.map((k) => localStorage.getItem(k)).find(Boolean);
+    // Proactively clear stale legacy keys so cached test sessions never leak across versions
+    LEGACY_KEYS.forEach((k) => {
+      try {
+        localStorage.removeItem(k);
+      } catch {
+        // ignore storage restrictions
+      }
+    });
+    const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return defaults;
     const parsed = JSON.parse(raw) as Partial<PersistedState>;
 
