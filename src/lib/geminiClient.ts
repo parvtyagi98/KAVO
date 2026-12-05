@@ -16,6 +16,7 @@ import {
   translateItemNameToLang,
   translateOrderForSellerLanguage,
 } from './localization';
+import { romanizeNativeScriptToLatin } from './romanizer';
 
 export type AiEngineMode = 'gemini_live' | 'deterministic_fallback';
 
@@ -72,6 +73,7 @@ export interface EnrichedVoiceOrderResult extends ParsedCustomerVoiceOrder {
   apiKeyMissing?: boolean;
   aiError?: string;
   detectedLanguage: string;
+  romanizedNativeTranscript: string;
   heardTranscript?: string;
   paymentModeExplicit?: boolean;
   injectionBlocked: boolean;
@@ -124,6 +126,7 @@ interface RawGeminiParsedPayload {
   reason?: string;
   engine?: AiEngineMode;
   detectedLanguage?: string;
+  romanizedNativeTranscript?: string;
   nativeTranscript?: string;
   transcript?: string;
   heardTranscript?: string;
@@ -187,6 +190,7 @@ export async function parseOrderWithGeminiOrFallback(params: {
   } = params;
 
   const trimmedUtterance = utterance.trim();
+  const romanizedInput = romanizeNativeScriptToLatin(trimmedUtterance);
   const hasAudio = Boolean(base64Audio && base64Audio.trim().length > 120);
   const safeAudioMime = hasAudio ? normalizeAudioMimeType(audioMimeType) : undefined;
   const offlineDetectedLang = detectLanguageOffline(trimmedUtterance, customerLang);
@@ -201,8 +205,9 @@ export async function parseOrderWithGeminiOrFallback(params: {
         detectedCheckoutMode: 'ledger_weekly',
         paymentModeExplicit: false,
         colloquialMatches: [],
-        nativeTranscript: trimmedUtterance,
-        heardTranscript: trimmedUtterance,
+        nativeTranscript: romanizedInput,
+        romanizedNativeTranscript: romanizedInput,
+        heardTranscript: romanizedInput,
         detectedLanguage: offlineDetectedLang,
         englishTranslation: '',
         bill: emptyBill,
@@ -299,7 +304,9 @@ export async function parseOrderWithGeminiOrFallback(params: {
     );
     return {
       ...deterministic,
-      heardTranscript: trimmedUtterance,
+      nativeTranscript: romanizedInput,
+      romanizedNativeTranscript: romanizedInput,
+      heardTranscript: romanizedInput,
       detectedLanguage: offlineDetectedLang,
       engine: 'deterministic_fallback',
       apiKeyMissing: serverReportedKeyMissing,
@@ -311,14 +318,16 @@ export async function parseOrderWithGeminiOrFallback(params: {
     };
   }
 
-  const resolvedTranscript = (
+  const rawResolvedTranscript = (
+    data.romanizedNativeTranscript ||
     data.nativeTranscript ||
     data.transcript ||
     data.heardTranscript ||
     trimmedUtterance
   ).trim();
+  const resolvedTranscript = romanizeNativeScriptToLatin(rawResolvedTranscript);
   const resolvedDetectedLanguage =
-    (data.detectedLanguage || '').trim() || detectLanguageOffline(resolvedTranscript, customerLang);
+    (data.detectedLanguage || '').trim() || detectLanguageOffline(rawResolvedTranscript, customerLang);
   const resolvedEnglish = (
     data.englishTranslation ||
     data.translatedToEnglish ||
@@ -333,6 +342,7 @@ export async function parseOrderWithGeminiOrFallback(params: {
       paymentModeExplicit: false,
       colloquialMatches: [],
       nativeTranscript: resolvedTranscript,
+      romanizedNativeTranscript: resolvedTranscript,
       heardTranscript: resolvedTranscript,
       detectedLanguage: resolvedDetectedLanguage,
       englishTranslation: '',
@@ -461,6 +471,7 @@ export async function parseOrderWithGeminiOrFallback(params: {
     paymentModeExplicit,
     colloquialMatches,
     nativeTranscript: resolvedTranscript,
+    romanizedNativeTranscript: resolvedTranscript,
     heardTranscript: resolvedTranscript,
     detectedLanguage: resolvedDetectedLanguage,
     englishTranslation: resolvedEnglish,
@@ -783,11 +794,14 @@ export async function transcribeAudioOrderWithGemini(params: {
     if (contentType.includes('application/json')) {
       const data = (await response.json()) as {
         ok?: boolean;
+        romanizedNativeTranscript?: string;
         transcript?: string;
         engine?: AiEngineMode;
         reason?: string;
       };
-      const transcript = (data.transcript || '').trim();
+      const transcript = romanizeNativeScriptToLatin(
+        (data.romanizedNativeTranscript || data.transcript || '').trim()
+      );
       if (response.ok && data.ok && transcript) {
         return {
           ok: true,

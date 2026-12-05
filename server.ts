@@ -3,6 +3,7 @@ import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI, Type } from '@google/genai';
+import { romanizeNativeScriptToLatin } from './src/lib/romanizer.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -206,14 +207,19 @@ async function startServer() {
             ? `Native-script / text order input: "${transcriptHint}"`
             : `No text preview available — transcribe directly from the attached audio.`,
           customerNote ? `Optional customer note: "${customerNote}"` : '',
-          `STRICT MULTI-ITEM & CROSS-SCRIPT EXTRACTION RULES:`,
-          `1. "detectedLanguage": Concise language label detected from the input (e.g., "Hindi", "Hindi + English", "Kannada", "Tamil", "Telugu", "Spanish", "Swahili", "English").`,
-          `2. "nativeTranscript": Clean transcript in the customer's spoken language/script (preserve native script if typed/spoken in Devanagari, Kannada, Tamil, Telugu, etc.).`,
+          `STRICT MULTI-ITEM & ROMANIZED TRANSCRIPTION RULES:`,
+          `1. "detectedLanguage": Concise language label detected from the input (e.g., "Hindi", "Hindi + English", "Kannada", "Tamil", "Telugu", "Marathi", "Bengali", "Spanish", "Swahili", "English").`,
+          `2. "romanizedNativeTranscript": CRITICAL — Write the customer's EXACT spoken native-language words strictly in **Romanized Latin English alphabets ONLY** (A-Z, 0-9, basic punctuation). NEVER write Devanagari, Kannada, Tamil, Telugu, Bengali, Marathi, Gujarati, Malayalam, Arabic, or any non-Latin script, and NEVER translate this field into English!`,
+          `   Examples of valid "romanizedNativeTranscript":`,
+          `   - Spoken Hindi: "do kilo atta aur ek doodh" or "do kilo atta aur ek pav paneer add karo" (NOT "दो किलो आटा..." and NOT "2 kg flour and 1 milk")`,
+          `   - Spoken Kannada: "eradu kg akki mattu ondu haalu" (NOT "ಎರಡು ಕಿಲೋ ಅಕ್ಕಿ..." and NOT "2 kg rice and 1 milk")`,
+          `   - Spoken Tamil: "rendu paal matrum oru paneer"`,
+          `   - Spoken Telugu: "rendu kilo biyyam mariyu oka paalu"`,
           `3. "englishTranslation": Clear, natural English translation of the entire order mentioning EVERY item and quantity.`,
           `4. EXTRACT EVERY SINGLE ITEM IN MULTI-ITEM ORDERS: If the customer orders 2, 3, 4, or more items in a single sentence (separated by "और", "तथा", "भी", "ಮತ್ತು", "ಹಾಗೂ", "மற்றும்", "మరియు", "aur", "mattu", "and", commas, periods, or spoken back-to-back with no conjunction like "दो किलो आटा एक पाव पनीर और दो दूध"), you MUST include ALL of them as separate objects in the "items" array. NEVER stop after the first item.`,
-          `5. CROSS-SCRIPT TO EXACT CATALOG "itemId" MAPPING: Translate native-script product words semantically into the matching English catalog item and output its exact "id" from the catalog JSON above.`,
+          `5. CROSS-SCRIPT TO EXACT CATALOG "itemId" MAPPING: Translate spoken/native-script product words semantically into the matching English catalog item and output its exact "id" from the catalog JSON above.`,
           `   Examples: आटा/गेहूँ/ಹಿಟ್ಟು/ಗೋಧಿ/கோதுமை மாவு/గోధుమ పిండి/atta/flour -> Atta/Flour item id; पनीर/ಪನೀರ್/பனீர்/పనీర్/paneer -> Paneer item id; दूध/ಹಾಲು/பால்/పాలు/doodh/haalu/paal/maziwa/leche/milk -> Milk item id; दाल/तूर/ಬೇಳೆ/பருப்பு/పప్పు/dal -> Dal item id; चावल/ಅಕ್ಕಿ/அரிசி/బియ్యం/chawal/akki/arisi/rice -> Rice item id; तेल/ಎಣ್ಣೆ/எண்ணெய்/నూనె/oil -> Oil item id; डोसा/ದೋಸೆ/தோசை/దోస/dosa -> Dosa item id; इडली/ಇಡ್ಲಿ/இட்லி/ఇడ్లీ/idli -> Idli item id; कॉफी/ಕಾಫಿ/காபி/కాఫీ/coffee/kaapi -> Coffee item id; पैरासिटामोल/डोलो/ಪ್ಯಾರಸಿಟಮಾಲ್/பாராசிட்டமால்/పారాసిటమాల్ -> Paracetamol item id; विटामिन/ವಿಟಮಿನ್/வைட்டமின்/విటమిన్ -> Vitamin item id; थर्मामीटर/ಥರ್ಮಾಮೀಟರ್ -> Thermometer item id; ओआरएस/ಒಆರ್ಎಸ್ -> ORS item id.`,
-          `6. PARSE ALL NATIVE-SCRIPT & SPOKEN QUANTITIES: एक/ek/ಒಂದು/ondu/ஒன்று/ஒரு/ఒక=1, दो/do/ಎರಡು/eradu/இரண்டு/ரெண்டு/రెండు=2, तीन/teen/ಮೂರು/mooru/மூன்று/மூணு/మూడు=3, चार/char/ನಾಲ್ಕು/naalku/நான்கு/నాలుగు=4, पाँच/पांच/paanch/ಐದು/aidu/ஐந்து/ఐదు=5, छह/ಆರು/ஆறு/ఆరు=6, सात/ಏಳು/ஏழு/ఏడు=7, आठ/ಎಂಟು/எட்டு/ఎనిమిది=8, नौ/ಒಂಬತ್ತು/ஒன்பது/తొమ్మిది=9, दस/ಹತ್ತು/பத்து/పది=10, डेढ़/ಒಂದೂವರೆ=1.5.`,
+          `6. PARSE ALL NATIVE-SCRIPT & SPOKEN QUANTITIES: एक/ek/ಒಂದು/ondu/ஒன்று/ஒரு/oru/ఒక/oka=1, दो/do/ಎರಡು/eradu/இரண்டு/ரெண்டு/rendu/రెండు=2, तीन/teen/ಮೂರು/mooru/மூன்று/மூணு/moonu/మూడు/moodu=3, चार/char/ನಾಲ್ಕು/naalku/நான்கு/நாலு/naalu/నాలుగు=4, पाँच/पांच/paanch/ಐದು/aidu/ஐந்து/அஞ்சு/anju/ఐదు=5, छह/ಆರು/ஆறு/ఆరు=6, सात/ಏಳು/ஏழு/ఏడు=7, आठ/ಎಂಟು/எட்டு/ఎనిమిది=8, नौ/ಒಂಬತ್ತು/ஒன்பது/తొమ్మిది=9, दस/ಹತ್ತು/பத்து/పది=10, डेढ़/ಒಂದೂವರೆ=1.5.`,
           `7. CONVERT WEIGHT/VOLUME RELATIVE TO EACH CATALOG ITEM'S "unit":`,
           `   - 1 pav / एक पाव / पाव / ಪಾವ್ / ಕಾಲು / கால் / పావు / quarter kilo = 250g -> quantity 1 if item unit is "250g", 0.5 if "500g", 0.25 if "1 kg".`,
           `   - aadha kilo / आधा किलो / ಅರ್ಧ ಕಿಲೋ / அரை கிலோ / అర కిలో / half kilo / medio kilo / nusu kilo = 500g -> quantity 1 if item unit is "500g", 0.5 if "1 kg", 2 if "250g".`,
@@ -229,13 +235,13 @@ async function startServer() {
 
       const parseConfig = {
         systemInstruction:
-          'You are KAVO cross-lingual multimodal store order parser. Automatically detect any spoken/written language or native script, extract EVERY distinct requested product in multi-item sentences, map each strictly to its exact "id" from the provided catalog JSON as "itemId", and return ONLY valid JSON matching the responseSchema.',
+          'You are KAVO cross-lingual multimodal store order parser. Automatically detect any spoken/written language, transcribe the spoken native language strictly in Romanized Latin English alphabets (romanizedNativeTranscript — NEVER native non-Latin scripts and NEVER translated to English), extract EVERY distinct requested product in multi-item sentences mapped strictly to exact catalog itemIds, and return ONLY valid JSON matching the responseSchema.',
         responseMimeType: 'application/json',
         responseSchema: {
           type: Type.OBJECT,
           properties: {
             detectedLanguage: { type: Type.STRING },
-            nativeTranscript: { type: Type.STRING },
+            romanizedNativeTranscript: { type: Type.STRING },
             englishTranslation: { type: Type.STRING },
             items: {
               type: Type.ARRAY,
@@ -258,7 +264,7 @@ async function startServer() {
             sellerLanguageSummary: { type: Type.STRING },
             translatedCustomerNote: { type: Type.STRING },
           },
-          required: ['detectedLanguage', 'nativeTranscript', 'englishTranslation', 'items'],
+          required: ['detectedLanguage', 'romanizedNativeTranscript', 'englishTranslation', 'items'],
         },
       };
 
@@ -295,6 +301,7 @@ async function startServer() {
       const rawText = stripMarkdownCodeFences(response.text || '');
       const parsed = JSON.parse(rawText) as {
         detectedLanguage?: string;
+        romanizedNativeTranscript?: string;
         nativeTranscript?: string;
         transcript?: string;
         heardTranscript?: string;
@@ -314,13 +321,15 @@ async function startServer() {
         }[];
       };
 
-      const heardTranscript = (
+      const rawTranscript = (
+        parsed.romanizedNativeTranscript ||
         parsed.nativeTranscript ||
         parsed.transcript ||
         parsed.heardTranscript ||
         effectiveUtterance ||
         ''
       ).trim();
+      const romanizedTranscript = romanizeNativeScriptToLatin(rawTranscript);
       const detectedLanguage = (parsed.detectedLanguage || '').trim() || customerLangName || 'English';
       const translatedToEnglish = (
         parsed.englishTranslation ||
@@ -329,17 +338,18 @@ async function startServer() {
       ).trim();
 
       // Secondary deterministic injection check on audio-transcribed text
-      if (heardTranscript) {
-        const audioInj = checkServerInjection(heardTranscript);
+      if (romanizedTranscript) {
+        const audioInj = checkServerInjection(romanizedTranscript);
         if (audioInj.blocked) {
           res.json({
             ok: true,
             engine: 'gemini_live',
             model: GEMINI_VOICE_ORDER_MODEL,
             detectedLanguage,
-            nativeTranscript: heardTranscript,
-            transcript: heardTranscript,
-            heardTranscript,
+            romanizedNativeTranscript: romanizedTranscript,
+            nativeTranscript: romanizedTranscript,
+            transcript: romanizedTranscript,
+            heardTranscript: romanizedTranscript,
             englishTranslation: '',
             translatedToEnglish: '',
             injectionDetected: true,
@@ -409,9 +419,10 @@ async function startServer() {
         engine: 'gemini_live',
         model: GEMINI_VOICE_ORDER_MODEL,
         detectedLanguage,
-        nativeTranscript: heardTranscript,
-        transcript: heardTranscript,
-        heardTranscript,
+        romanizedNativeTranscript: romanizedTranscript,
+        nativeTranscript: romanizedTranscript,
+        transcript: romanizedTranscript,
+        heardTranscript: romanizedTranscript,
         englishTranslation: translatedToEnglish,
         translatedToEnglish,
         injectionDetected: Boolean(parsed.injectionDetected),
@@ -879,13 +890,13 @@ async function startServer() {
               },
             },
             {
-              text: `Transcribe this spoken neighborhood store order in ${customerLangName} (${customerLang}) and English (including code-switched product names and quantities like "2 kg atta aur 1 pav paneer"). Output ONLY the spoken transcript text with no extra commentary.`,
+              text: `Transcribe the exact spoken words from this neighborhood store voice order strictly in **Romanized Latin English alphabets ONLY** (e.g., Hindi -> "do kilo atta aur ek doodh", Kannada -> "eradu kg akki mattu ondu haalu", Tamil -> "rendu paal matrum oru paneer", Telugu -> "rendu kilo biyyam mariyu oka paalu"). NEVER output native non-Latin scripts (no Devanagari, Kannada, Tamil, Telugu, etc.) and NEVER translate the spoken native words into English. Output ONLY the Romanized spoken text with no extra commentary.`,
             },
           ],
         },
       });
 
-      const transcript = (response.text || '').trim();
+      const transcript = romanizeNativeScriptToLatin((response.text || '').trim());
       if (!transcript) {
         res.status(200).json({
           ok: false,
@@ -900,6 +911,7 @@ async function startServer() {
         ok: true,
         engine: 'gemini_live',
         model: GEMINI_VOICE_ORDER_MODEL,
+        romanizedNativeTranscript: transcript,
         transcript,
         latencyMs: Date.now() - startedAt,
       });

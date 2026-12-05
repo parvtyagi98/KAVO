@@ -144,8 +144,8 @@ const SPOKEN_NUMBER_WORDS: [RegExp, number][] = [
   [/\b(?:five|paanch|panch|aidu|ayidu|anju|aindhu|cinco|tano|matano)\b/gi, 5],
   [/\b(?:four|char|chaar|naalku|nalku|naalu|nalugu|naalugu|cuatro|nne|manne)\b/gi, 4],
   [/\b(?:three|teen|tin|mooru|muru|moonu|moondru|moodu|tres|tatu|matatu)\b/gi, 3],
-  [/\b(?:two|do|doo|eradu|yeradu|rendu|irandu|dos|mbili|mawili)\b/gi, 2],
-  [/\b(?:one|ek|ondu|onnu|onru|okati|oka|uno|una|un|moja)\b/gi, 1],
+  [/\b(?:two|do|doo|don|dui|eradu|yeradu|rendu|irandu|dos|mbili|mawili)\b/gi, 2],
+  [/\b(?:one|ek|ondu|onnu|onru|oru|okati|oka|uno|una|un|moja)\b/gi, 1],
 ];
 
 function convertRegionalDigits(input: string): string {
@@ -270,8 +270,8 @@ export function normalizeQuantityForItem(
     }
   }
 
-  // 2) Check explicit kg/g/l/ml metric expressions (e.g. "2 kg", "do kilo", "500g", "1 litre")
-  const explicitKg = mathSegment.match(/(\d+(?:\.\d+)?)\s*(?:kg|kilo|kilos|kilogram|kilograms)\b/i);
+  // 2) Check explicit kg/g/l/ml metric expressions (e.g. "2 kg", "do kilo", "rendu kilola", "500g", "1 litre")
+  const explicitKg = mathSegment.match(/(\d+(?:\.\d+)?)\s*(?:kg|kilo|kilos|kilola|kilolu|kilogram|kilograms)\b/i);
   if (explicitKg && baseKg && baseKg > 0) {
     const reqKg = parseFloat(explicitKg[1]);
     const multiplier = Number((reqKg / baseKg).toFixed(4));
@@ -961,8 +961,8 @@ const STOP_WORDS = new Set([
   'the', 'for', 'and', 'with', 'from', 'please', 'give', 'send', 'pack', 'add', 'want', 'need',
   'order', 'buy', 'pay', 'now', 'once', 'weekly', 'biweekly', 'khata', 'ledger', 'tab', 'fresh',
   'organic', 'natural', 'pure', 'mein', 'dena', 'kodi', 'bhej', 'chahiye', 'karo', 'do', 'ek',
-  'ondu', 'eradu', 'mooru', 'naalku', 'aidu', 'onnu', 'rendu', 'moonu', 'naalu', 'anju', 'okati',
-  'moodu', 'teen', 'char', 'paanch', 'uno', 'dos', 'tres', 'moja', 'mbili', 'tatu', 'pav', 'kilo',
+  'ondu', 'eradu', 'mooru', 'naalku', 'aidu', 'onnu', 'oru', 'rendu', 'moonu', 'naalu', 'anju', 'okati', 'oka',
+  'moodu', 'teen', 'char', 'paanch', 'uno', 'dos', 'tres', 'moja', 'mbili', 'tatu', 'pav', 'kilo', 'kilola', 'kilolu',
   'kg', 'gram', 'grams', 'litre', 'liter', 'ml', 'piece', 'pcs', 'plate', 'cup', 'packet', 'bottle',
   'strip', 'box', 'aur', 'mattu', 'baki', 'baaki', 'today', 'pickup', 'pick', 'shop', 'store',
   'half', 'quarter', 'aadha', 'adha', 'ardha',
@@ -1145,7 +1145,7 @@ export function parseCustomerVoiceOrder(
 
   // 2) Split utterance into item clauses across multilingual conjunctions, commas, and non-decimal periods
   const clauses = normalizedText
-    .split(/\s*(?:\baur\b|\btatha\b|\bmattu\b|\bhaagu\b|\bmatrum\b|\bmariyu\b|\band\b|\bplus\b|\bna\b|\by\b|,|;|\/|&|\+|\n|(?<!\d)\.(?!\d))\s*/i)
+    .split(/\s*(?:\baur\b|\btatha\b|\baani\b|\bebong\b|\beban\b|\bmattu\b|\bhaagu\b|\bmatrum\b|\bmariyu\b|\band\b|\bplus\b|\bna\b|\by\b|,|;|\/|&|\+|\n|(?<!\d)\.(?!\d))\s*/i)
     .map((c) => c.trim())
     .filter(Boolean);
 

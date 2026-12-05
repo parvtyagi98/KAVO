@@ -59,6 +59,7 @@ import {
   transcribeAudioOrderWithGemini,
   type AiEngineMode,
 } from '../lib/geminiClient';
+import { romanizeNativeScriptToLatin } from '../lib/romanizer';
 import { StorefrontImage } from './StorefrontImage';
 
 type CustomerTab = 'shop' | 'orders_khata';
@@ -484,6 +485,10 @@ export function CustomerPortal() {
 
     if (trimmedText) {
       setDetectedLanguage(detectLanguageOffline(trimmedText, langCode));
+      const romanizedPreview = romanizeNativeScriptToLatin(trimmedText);
+      if (romanizedPreview) {
+        setVoiceInput(romanizedPreview);
+      }
       const instant = parseCustomerVoiceOrder(
         trimmedText,
         openMerchant.menu,
@@ -491,7 +496,10 @@ export function CustomerPortal() {
         openMerchant.currencyCode,
         englishHint
       );
-      applyParsed(instant);
+      applyParsed({
+        ...instant,
+        nativeTranscript: romanizedPreview || instant.nativeTranscript,
+      });
     }
 
     const seq = ++parseSeqRef.current;
@@ -516,6 +524,7 @@ export function CustomerPortal() {
         hasAudio &&
         audioPayload &&
         enriched.items.length === 0 &&
+        !enriched.romanizedNativeTranscript &&
         !enriched.heardTranscript &&
         !trimmedText
       ) {
@@ -527,10 +536,11 @@ export function CustomerPortal() {
           });
           if (parseSeqRef.current !== seq) return;
           if (fallbackTx.ok && fallbackTx.transcript) {
-            setVoiceInput(fallbackTx.transcript);
-            setDetectedLanguage(detectLanguageOffline(fallbackTx.transcript, langCode));
+            const romanizedFallback = romanizeNativeScriptToLatin(fallbackTx.transcript);
+            setVoiceInput(romanizedFallback);
+            setDetectedLanguage(detectLanguageOffline(romanizedFallback, langCode));
             const fallbackParsed = parseCustomerVoiceOrder(
-              fallbackTx.transcript,
+              romanizedFallback,
               openMerchant.menu,
               openMerchant.countryCode,
               openMerchant.currencyCode
@@ -540,7 +550,10 @@ export function CustomerPortal() {
             setAiEngineMode(fallbackTx.engine);
             setLastOrderEngine(fallbackTx.engine);
             setAiDiagnosticError(null);
-            applyParsed(fallbackParsed);
+            applyParsed({
+              ...fallbackParsed,
+              nativeTranscript: romanizedFallback,
+            });
             return;
           }
         } catch {
@@ -562,10 +575,16 @@ export function CustomerPortal() {
         setInjectionAlert(enriched.injectionReason || 'Unsafe order instruction blocked.');
         return;
       }
-      if (enriched.heardTranscript && enriched.heardTranscript.trim()) {
-        setVoiceInput(enriched.heardTranscript.trim());
+      const romanizedDisplay = romanizeNativeScriptToLatin(
+        (enriched.romanizedNativeTranscript || enriched.heardTranscript || '').trim()
+      );
+      if (romanizedDisplay) {
+        setVoiceInput(romanizedDisplay);
       }
-      applyParsed(enriched);
+      applyParsed({
+        ...enriched,
+        nativeTranscript: romanizedDisplay || enriched.nativeTranscript,
+      });
       setAiSellerSummary(enriched.sellerLanguageSummary || undefined);
       setAiSellerNote(enriched.translatedCustomerNote || undefined);
     });
@@ -883,7 +902,7 @@ export function CustomerPortal() {
             speechTranscriptRef.current = combined;
             speechStartedRef.current = true;
             lastSpeechAtRef.current = performance.now();
-            setVoiceInput(combined);
+            setVoiceInput(romanizeNativeScriptToLatin(combined));
             setMicNotice(null);
           }
         };
