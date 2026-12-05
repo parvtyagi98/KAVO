@@ -12,7 +12,7 @@ const GEMINI_MODEL = 'gemini-2.5-flash';
 const GEMINI_VOICE_ORDER_MODEL = 'gemini-2.5-flash';
 
 function getConfiguredApiKey(): string | null {
-  const key = (process.env.GEMINI_API_KEY || process.env.API_KEY || '').trim();
+  const key = (process.env.GEMINI_API_KEY || '').trim();
   if (!key || key === 'MY_GEMINI_API_KEY' || key.length < 10) {
     return null;
   }
@@ -605,7 +605,7 @@ async function startServer() {
         latencyMs: Date.now() - startedAt,
       });
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Gemini translation failed';
+      const msg = formatServerGeminiError(err);
       res.status(503).json({
         ok: false,
         engine: 'deterministic_fallback',
@@ -643,6 +643,7 @@ async function startServer() {
     if (!ai) {
       res.status(503).json({
         ok: false,
+        apiKeyMissing: true,
         engine: 'deterministic_fallback',
         reason: 'GEMINI_API_KEY not configured on server',
       });
@@ -800,6 +801,7 @@ async function startServer() {
     if (!ai) {
       res.status(503).json({
         ok: false,
+        apiKeyMissing: true,
         engine: 'deterministic_fallback',
         reason: 'GEMINI_API_KEY not configured on server',
       });
@@ -845,7 +847,7 @@ async function startServer() {
         latencyMs: Date.now() - startedAt,
       });
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Audio transcription failed';
+      const msg = formatServerGeminiError(err);
       res.status(503).json({
         ok: false,
         engine: 'deterministic_fallback',
