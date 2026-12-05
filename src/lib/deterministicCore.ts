@@ -55,55 +55,84 @@ const COLLOQUIAL_UNIT_RULES: ColloquialUnitRule[] = [
 ];
 
 const NATIVE_SCRIPT_REPLACEMENTS: [RegExp, string][] = [
-  // Conjunctions
-  [/और|आणि|ಮತ್ತು|மற்றும்|మరియు/g, ' and '],
-  // Colloquial weights & units
-  [/आधा\s*किलो|अर्ध\s*किलो|ಅರ್ಧ\s*ಕಿಲೋ/g, ' aadha kilo '],
-  [/पाव\s*किलो|पाव|ಪಾವ್/g, ' 1 pav '],
-  [/किलो|ಕಿಲೋ|கிலோ/g, ' kg '],
-  [/ग्राम|ಗ್ರಾಂ|கிராம்/g, ' g '],
-  [/लीटर|ಲೀಟರ್/g, ' l '],
-  [/मिली|ಮಿಲಿ/g, ' ml '],
-  // Native-script number words
-  [/एक|ಒಂದು|ஒன்று|ఒక/g, ' 1 '],
-  [/दो|ಎರಡು|இரண்டு|రెండు/g, ' 2 '],
-  [/तीन|ಮೂರು|மூன்று|మూడు/g, ' 3 '],
-  [/चार|ನಾಲ್ಕು|நான்கு|నాలుగు/g, ' 4 '],
-  [/पाँच|पांच|ಐದು|ஐந்து|ఐదు/g, ' 5 '],
-  [/छह|छे|ಆರು/g, ' 6 '],
-  [/सात|ಏಳು/g, ' 7 '],
-  [/आठ|ಎಂಟು/g, ' 8 '],
-  [/नौ|ಒಂಬತ್ತು/g, ' 9 '],
-  [/दस|ಹತ್ತು/g, ' 10 '],
-  // Native-script common product terms (Hindi, Kannada, Tamil, Telugu)
-  [/पनीर|ಪನೀರ್|பனீர்|పనీర్/g, ' paneer '],
-  [/आटा|अट्टा|ಹಿಟ್ಟು|ಗೋಧಿ|கோதுமை|மாவு|గోధుమ|పిండి/g, ' atta '],
-  [/दूध|ಹಾಲು|பால்|పాలు/g, ' milk '],
-  [/दाल|तूर|ಬೇಳೆ|பருப்பு|పప్పు/g, ' dal '],
-  [/चावल|ಅಕ್ಕಿ|அரிசி|బియ్యం/g, ' rice '],
-  [/तेल|ಎಣ್ಣೆ|எண்ணெய்|నూనె/g, ' oil '],
-  [/घी|ತುಪ್ಪ|நெய்|నెయ్యి/g, ' ghee '],
-  [/दही|ಮೊಸರು|தயிர்|పెరుగు/g, ' curd '],
-  [/नमक|ಉಪ್ಪು|உப்பு|ఉప్పు/g, ' salt '],
-  [/चीनी|शक्कर|ಸಕ್ಕರೆ|சர்க்கரை|చక్కెర/g, ' sugar '],
-  [/गुड़|ಬೆಲ್ಲ|வெல்லம்|బెల్లం/g, ' jaggery '],
-  [/डोसा|ದೋಸೆ|தோசை|దోస/g, ' dosa '],
-  [/इडली|ಇಡ್ಲಿ|இட்லி|ఇడ్లీ/g, ' idli '],
-  [/वड़ा|ವಡೆ|வடை|వడ/g, ' vada '],
-  [/कॉफी|ಕಾಫಿ|காபி|కాఫీ/g, ' coffee '],
-  [/चाय|ಚಹಾ|ಟೀ|தேநீர்|టీ/g, ' tea '],
-  [/ब्रेड|ಬ್ರೆಡ್|पाव\s*रोटी|ரொட்டி/g, ' bread '],
-  [/क्रोइसैन|ಕ್ರೋಸೆಂಟ್/g, ' croissant '],
-  [/डोलो|पैरासिटामोल|ಪ್ಯಾರಸಿಟಮಾಲ್|ಡೋಲೋ|பாராசிட்டமால்/g, ' paracetamol '],
-  [/विटामिन|ವಿಟಮಿನ್|வைட்டமின்/g, ' vitamin '],
-  [/ओआरएस|ಒಆರ್ಎಸ್/g, ' ors '],
-  [/थर्मामीटर|ಥರ್ಮಾಮೀಟರ್/g, ' thermometer '],
-  [/सैनिटाइजर|ಸ್ಯಾನಿಟೈಸರ್/g, ' sanitizer '],
-  [/मास्क|ಮಾಸ್ಕ್/g, ' mask '],
-  [/पट्टी|बैंडेज|ಬ್ಯಾಂಡೇಜ್/g, ' bandage '],
-  [/खाता|ಖಾತೆ|லெட்ஜர்/g, ' khata '],
-  [/साप्ताहिक|ವಾರದ/g, ' weekly '],
-  [/अभी\s*पे|तुरंत/g, ' pay now '],
+  // Punctuation & conjunctions (Hindi, Marathi, Kannada, Tamil, Telugu, Bengali, Gujarati, Malayalam)
+  [/[।॥]/g, ', '],
+  [/(?<![\p{L}\p{M}])(?:और|तथा|एवं|आणि|ಮತ್ತು|ಹಾಗೂ|ಜೊತೆಗೆ|மற்றும்|அப்புறம்|మరియు|ఇంకా|এবং|અને|ഒപ്പം|ਅਤੇ)(?![\p{L}\p{M}])/gu, ' and '],
+
+  // Multi-word product phrases FIRST (before single-word units/numbers so "पाव रोटी" or "दोसा" aren't split)
+  [/पाव\s*रोटी/gu, ' bread '],
+  [/मसाला\s*दोसा|मसाला\s*डोसा|ಮಸಾಲೆ\s*ದೋಸೆ|ಮಸಾಲ\s*ದೋಸೆ|மசாலா\s*தோசை|మసాలా\s*దోస|మసాలా\s*దోశ/gu, ' masala dosa '],
+  [/बिसि\s*बेले\s*बाथ|बिसी\s*बेले\s*भात|बिसीबेलेभात|ಬಿಸಿ\s*ಬೇಳೆ\s*ಬಾತ್|ಬಿಸಿಬೇಳೆ\s*ಬಾತ್|பிசிபேளாபாத்|బిసిబెళె\s*బాత్/gu, ' bisibelebath '],
+  [/केसरी\s*बाथ|केसरी\s*भात|रवा\s*केसरी|ಕೇಸರಿ\s*ಬಾತ್|கேசரி|కేసరి/gu, ' kesari bath '],
+  [/फिल्टर\s*कॉफी|फिल्टर\s*कॉफ़ी|ಫಿಲ್ಟರ್\s*ಕಾಫಿ|பில்டர்\s*காபி|ఫిల్టర్\s*కాఫీ/gu, ' filter coffee '],
+  [/कोल्ड\s*कॉफी|कोल्ड\s*कॉफ़ी|ಐಸ್ಡ್\s*ಲಾಟೆ|कोल्ड\s*लाटे|ओट\s*लाटे/gu, ' latte '],
+  [/फर्स्ट\s*एड|फ़र्स्ट\s*एड|ಫಸ್ಟ್\s*ಏಡ್|முதலுதவி|ఫస్ట్\s*ఎయిడ్/gu, ' first aid '],
+  [/मलाई\s*पनीर|ಮಲೈ\s*ಪನೀರ್/gu, ' paneer '],
+  [/मूंगफली\s*(?:का\s*)?तेल|ಕಡಲೆಕಾಯಿ\s*ಎಣ್ಣೆ|கடலை\s*எண்ணெய்|వేరుశనగ\s*నూనె/gu, ' groundnut oil '],
+  [/तूर\s*दाल|तुअर\s*दाल|अरहर\s*दाल|ತೊಗರಿ\s*ಬೇಳೆ|துவரம்\s*பருப்பு|కంది\s*పప్పు/gu, ' toor dal '],
+  [/सोना\s*मसूरी|ಸೋನಾ\s*ಮಸೂರಿ/gu, ' sona masoori rice '],
+  [/दो\s*हफ्ते|दो\s*सप्ताह|पंद्रह\s*दिन|ಎರಡು\s*ವಾರ|இரண்டு\s*வாரம்|రెండు\s*వారాలు/gu, ' biweekly '],
+  [/अभी\s*पे|एक\s*बार|तुरंत\s*पे|ಈಗಲೇ\s*ಪಾವತಿ|இப்போது\s*செலுத்து|ఇప్పుడే\s*చెల్లించు/gu, ' buy once '],
+
+  // Colloquial weights & metric units
+  [/आधा\s*(?:किलो|केजी)|अर्ध\s*किलो|ಅರ್ಧ\s*ಕಿಲೋ|அரை\s*கிலோ|అర\s*కిలో/gu, ' aadha kilo '],
+  [/पाव\s*(?:किलो|केजी)|ಪಾವ್\s*ಕಿಲೋ|ಕಾಲು\s*ಕಿಲೋ|கால்\s*கிலோ|పావు\s*కిలో/gu, ' pav '],
+  [/(?<![\p{L}\p{M}])(?:पाव|ಪಾವ್|ಕಾಲು|கால்|పావు)(?![\p{L}\p{M}])/gu, ' pav '],
+  [/(?<![\p{L}\p{M}])(?:आधा|अर्ध|ಅರ್ಧ|அரை|అర)(?![\p{L}\p{M}])/gu, ' half '],
+  [/(?<![\p{L}\p{M}])(?:डेढ़|डेढ़|ಒಂದೂವರೆ|ஒன்றரை|ఒకటిన్నర)(?![\p{L}\p{M}])/gu, ' 1.5 '],
+  [/(?<![\p{L}\p{M}])(?:ढाई|ಎರಡೂವರೆ)(?![\p{L}\p{M}])/gu, ' 2.5 '],
+  [/(?<![\p{L}\p{M}])(?:सवा|सबा)(?![\p{L}\p{M}])/gu, ' 1.25 '],
+  [/(?<![\p{L}\p{M}])(?:पौने)(?![\p{L}\p{M}])/gu, ' 0.75 '],
+  [/(?<![\p{L}\p{M}])(?:किलोग्राम|किलो|केजी|ಕಿಲೋ|ಕೆಜಿ|கிலோ|கேஜி|కిలో|కిలోలు|కిలోల|కేజీ)(?![\p{L}\p{M}])/gu, ' kg '],
+  [/(?<![\p{L}\p{M}])(?:ग्राम|ಗ್ರಾಂ|கிராம்|గ్రాము|గ్రాములు)(?![\p{L}\p{M}])/gu, ' g '],
+  [/(?<![\p{L}\p{M}])(?:लीटर|लिटर|ಲೀಟರ್|லிட்டர்|లీటర్|లీటరు|లీటర్లు)(?![\p{L}\p{M}])/gu, ' l '],
+  [/(?<![\p{L}\p{M}])(?:मिलीलीटर|मिली|ಮಿಲಿ|மில்லி|మిల్లీ)(?![\p{L}\p{M}])/gu, ' ml '],
+  [/(?<![\p{L}\p{M}])(?:दर्जन|ಡಜನ್|டஜன்|డజను)(?![\p{L}\p{M}])/gu, ' dozen '],
+
+  // Native-script standalone number words (Unicode-boundary safe so "दोसा" is never matched by "दो")
+  [/(?<![\p{L}\p{M}])(?:एक|ಒಂದು|ஒன்று|ஒரு|ஒண்ணு|ఒక|ఒకటి|এক|એક|ഒരു|ਇੱਕ)(?![\p{L}\p{M}])/gu, ' 1 '],
+  [/(?<![\p{L}\p{M}])(?:दो|ಎರಡು|இரண்டு|ரெண்டு|రెండు|দুই|બે|രണ്ട്|ਦੋ)(?![\p{L}\p{M}])/gu, ' 2 '],
+  [/(?<![\p{L}\p{M}])(?:तीन|ಮೂರು|மூன்று|மூணு|మూడు|তিন|ત્રણ|മൂന്ന്|ਤਿੰਨ)(?![\p{L}\p{M}])/gu, ' 3 '],
+  [/(?<![\p{L}\p{M}])(?:चार|ನಾಲ್ಕು|நான்கு|நாலு|నాలుగు|চার|ચાર|നാല്|ਚਾਰ)(?![\p{L}\p{M}])/gu, ' 4 '],
+  [/(?<![\p{L}\p{M}])(?:पाँच|पांच|ಐದು|ஐந்து|அஞ்சு|ఐదు|পাঁচ|પાંચ|അഞ്ച്|ਪੰਜ)(?![\p{L}\p{M}])/gu, ' 5 '],
+  [/(?<![\p{L}\p{M}])(?:छह|छे|छः|ಆರು|ஆறு|ఆరు|ছয়|છ|ആറ്|ਛੇ)(?![\p{L}\p{M}])/gu, ' 6 '],
+  [/(?<![\p{L}\p{M}])(?:सात|ಏಳು|ஏழு|ఏడు|সাত|સાત|ഏഴ്|ਸੱਤ)(?![\p{L}\p{M}])/gu, ' 7 '],
+  [/(?<![\p{L}\p{M}])(?:आठ|ಎಂಟು|எட்டு|ఎనిమిది|আট|આઠ|എട്ട്|ਅੱਠ)(?![\p{L}\p{M}])/gu, ' 8 '],
+  [/(?<![\p{L}\p{M}])(?:नौ|ಒಂಬತ್ತು|ஒன்பது|తొమ్మిది|নয়|નવ|ഒമ്പത്|ਨੌਂ)(?![\p{L}\p{M}])/gu, ' 9 '],
+  [/(?<![\p{L}\p{M}])(?:दस|ಹತ್ತು|பத்து|పది|দশ|દસ|പത്ത്|ਦਸ)(?![\p{L}\p{M}])/gu, ' 10 '],
+
+  // Native-script common product terms (Hindi, Marathi, Kannada, Tamil, Telugu, Bengali, Gujarati, Malayalam, Punjabi)
+  [/पनीर|ಪನೀರ್|பனீர்|పనీర్|পনির|પનીર|പനീർ|ਪਨੀਰ/gu, ' paneer '],
+  [/आटा|अट्टा|चक्की|गेहूँ|गेहूं|ಹಿಟ್ಟು|ಗೋಧಿ|ಅಟ್ಟಾ|கோதுமை|மாவு|ஆட்டா|గోధుమ|పిండి|ఆటా|আটা|લોટ|ഗോതമ്പ്|ਆਟਾ/gu, ' atta '],
+  [/दूध|नंदिनी|ಹಾಲು|ನಂದಿನಿ|பால்|పాలు|দুধ|દૂધ|പാൽ|ਦੁੱਧ/gu, ' milk '],
+  [/दाल|तूर|तुअर|अरहर|ಬೇಳೆ|ತೊಗರಿ|பருப்பு|పప్పు|ডাল|દાળ|പരിപ്പ്|ਦਾਲ/gu, ' dal '],
+  [/चावल|बासमती|ಅಕ್ಕಿ|அரிசி|బియ్యం|চাল|ચોખા|അരി|ਚੌਲ/gu, ' rice '],
+  [/तेल|मूंगफली|ಎಣ್ಣೆ|எண்ணெய்|నూనె|তেল|તેલ|എണ്ണ|ਤੇਲ/gu, ' oil '],
+  [/घी|ತುಪ್ಪ|நெய்|నెయ్యి|ঘি|ઘી|നെയ്യ്|ਘਿਓ/gu, ' ghee '],
+  [/दही|ಮೊಸರು|தயிர்|పెరుగు/gu, ' curd '],
+  [/नमक|ಉಪ್ಪು|உப்பு|ఉప్పు/gu, ' salt '],
+  [/चीनी|शक्कर|ಸಕ್ಕರೆ|சர்க்கரை|చక్కెర/gu, ' sugar '],
+  [/गुड़|गुड़|ಬೆಲ್ಲ|வெல்லம்|బెల్లం/gu, ' jaggery '],
+  [/डोसा|दोसा|ದೋಸೆ|தோசை|దోస|దోశ/gu, ' dosa '],
+  [/इडली|ಇಡ್ಲಿ|இட்லி|ఇడ్లీ/gu, ' idli '],
+  [/वड़ा|वडा|बड़ा|ವಡೆ|வடை|వడ/gu, ' vada '],
+  [/कॉफी|कॉफ़ी|काफी|ಕಾಫಿ|காபி|కాఫీ/gu, ' coffee '],
+  [/लाटे|लाते|ಲಾಟೆ|லட்டே|లాటే/gu, ' latte '],
+  [/चाय|ಚಹಾ|ಟೀ|தேநீர்|టీ/gu, ' tea '],
+  [/रागी|सोरडो|सावरडो|ब्रेड|लोफ|ಬ್ರೆಡ್|ರಾಗಿ|பிரெட்|ரொட்டி|బ్రెడ్/gu, ' sourdough bread '],
+  [/क्रोइसैन|क्रोइसैंट|क्रोसेंट|ಕ್ರೋಸೆಂಟ್|குரோசண்ட்|క్రోసెంట్/gu, ' croissant '],
+  [/बाबका|चॉकलेट|ಚಾಕೊಲೇಟ್|ಬಾಬ್ಕಾ|சாக்லேட்|చాక్లెట్/gu, ' babka '],
+  [/डोलो|पैरासिटामोल|पैरासीटामोल|बुखार|ಪ್ಯಾರಸಿಟಮಾಲ್|ಡೋಲೋ|ಜ್ವರ|பாராசிட்டமால்|டோலோ|காய்ச்சல்|పారాసిటమాల్|డోలో|జ్వరం/gu, ' paracetamol '],
+  [/विटामिन|ವಿಟಮಿನ್|வைட்டமின்|విటమిన్/gu, ' vitamin '],
+  [/इलेक्ट्रोलाइट|इलेक्ट्रल|ओआरएस|ओ\s*आर\s*एस|ಒಆರ್ಎಸ್|ಎಲೆಕ್ಟ್ರೋಲೈಟ್|ஓஆர்எஸ்|ఓఆర్ఎస్/gu, ' ors '],
+  [/थर्मामीटर|थर्मोमीटर|ಥರ್ಮಾಮೀಟರ್|தெர்மாமீட்டர்|థర్మామీటర్/gu, ' thermometer '],
+  [/सैनिटाइजर|ಸ್ಯಾನಿಟೈಸರ್/gu, ' sanitizer '],
+  [/मास्क|ಮಾಸ್ಕ್/gu, ' mask '],
+  [/एंटीसेप्टिक|पट्टी|बैंडेज|ಬ್ಯಾಂಡೇಜ್|ಆಂಟಿಸೆಪ್ಟಿಕ್|ஆன்டிசெப்டிக்|యాంటీసెప్టిక్/gu, ' first aid '],
+  [/खाता|लेजर|उधार|ಖಾತೆ|ಲೆಡ್ಜರ್|லெட்ஜர்|கணக்கு|లెడ్జర్|ఖాతా/gu, ' ledger '],
+  [/साप्ताहिक|हफ्ते|हफ़्ते|ವಾರದ|வாராந்திர|వారానికి/gu, ' weekly '],
+  [/पाक्षिक/gu, ' biweekly '],
+  [/नकद|कैश|तुरंत|ನಗದು|ரொக்கம்|నగదు/gu, ' buy once '],
 ];
 
 const SPOKEN_NUMBER_WORDS: [RegExp, number][] = [
@@ -121,9 +150,15 @@ const SPOKEN_NUMBER_WORDS: [RegExp, number][] = [
 
 function convertRegionalDigits(input: string): string {
   return input
-    .replace(/[\u0966-\u096F]/g, (d) => String(d.charCodeAt(0) - 0x0966))
-    .replace(/[\u0CE6-\u0CEF]/g, (d) => String(d.charCodeAt(0) - 0x0ce6))
-    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660));
+    .replace(/[\u0966-\u096F]/g, (d) => String(d.charCodeAt(0) - 0x0966)) // Devanagari
+    .replace(/[\u09E6-\u09EF]/g, (d) => String(d.charCodeAt(0) - 0x09e6)) // Bengali
+    .replace(/[\u0A66-\u0A6F]/g, (d) => String(d.charCodeAt(0) - 0x0a66)) // Gurmukhi
+    .replace(/[\u0AE6-\u0AEF]/g, (d) => String(d.charCodeAt(0) - 0x0ae6)) // Gujarati
+    .replace(/[\u0BE6-\u0BEF]/g, (d) => String(d.charCodeAt(0) - 0x0be6)) // Tamil
+    .replace(/[\u0C66-\u0C6F]/g, (d) => String(d.charCodeAt(0) - 0x0c66)) // Telugu
+    .replace(/[\u0CE6-\u0CEF]/g, (d) => String(d.charCodeAt(0) - 0x0ce6)) // Kannada
+    .replace(/[\u0D66-\u0D6F]/g, (d) => String(d.charCodeAt(0) - 0x0d66)) // Malayalam
+    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660)); // Arabic-Indic
 }
 
 export function normalizeMultilingualOrderText(utterance: string): string {
@@ -876,6 +911,7 @@ export function parseMultilingualCounterUtterance(
 export interface ParsedCustomerVoiceOrder {
   items: (OrderItemLine & { normalizedNote: string; colloquialMatched?: string })[];
   detectedCheckoutMode: 'buy_once' | 'ledger_weekly' | 'ledger_biweekly';
+  paymentModeExplicit?: boolean;
   colloquialMatches: ColloquialUnitMatch[];
   nativeTranscript: string;
   englishTranslation: string;
@@ -896,16 +932,20 @@ const CUSTOMER_SYNONYM_GROUPS: string[][] = [
   ['jaggery', 'gud', 'bella', 'vellam', 'bellam'],
   ['dosa', 'dose', 'dosai', 'masala dosa', 'mysore'],
   ['idli', 'idly', 'vada', 'wada', 'vadai', 'sambar', 'mallige'],
-  ['coffee', 'kaapi', 'kapi', 'filter coffee', 'latte', 'espresso', 'cappuccino', 'kahawa', 'qahwa', 'cafe', 'cold brew', 'flat white'],
+  ['bisibelebath', 'bisi bele bath', 'bisi bele', 'boondi'],
+  ['kesari', 'kesari bath', 'rava kesari', 'halwa', 'sweet'],
+  ['coffee', 'kaapi', 'kapi', 'filter coffee', 'pour over', 'pour-over', 'espresso', 'cappuccino', 'kahawa', 'qahwa', 'cafe', 'cold brew', 'flat white'],
+  ['latte', 'oat latte', 'hazelnut', 'cold coffee', 'iced latte'],
   ['tea', 'chai', 'chaha', 'masala chai', 'matcha'],
-  ['croissant', 'croisant', 'butter croissant', 'pastry', 'danish'],
-  ['sourdough', 'bread', 'loaf', 'boule', 'bagel', 'bun', 'roti', 'concha', 'pan', 'mkate'],
+  ['croissant', 'croisant', 'butter croissant', 'pastry', 'danish', 'puff'],
+  ['babka', 'chocolate babka', 'chocolate loaf', 'chocolate'],
+  ['sourdough', 'bread', 'loaf', 'boule', 'ragi', 'bagel', 'bun', 'roti', 'concha', 'pan', 'mkate'],
   ['paracetamol', 'dolo', 'crocin', 'fever', 'tablet', 'tablets', '650'],
   ['ors', 'electral', 'hydration', 'rehydration', 'electrolyte'],
-  ['vitamin', 'zinc', 'limcee', 'supplement', 'immunity'],
-  ['thermometer', 'digital thermometer', 'temp'],
-  ['sanitizer', 'handwash', 'dettol', 'antiseptic'],
-  ['bandage', 'bandaid', 'band-aid', 'plaster', 'gauze', 'first aid'],
+  ['vitamin', 'vitamins', 'zinc', 'limcee', 'supplement', 'immunity', 'd3', 'b12', 'capsules'],
+  ['thermometer', 'digital thermometer', 'infrared', 'temp'],
+  ['sanitizer', 'handwash', 'dettol'],
+  ['first aid', 'antiseptic', 'bandage', 'bandaid', 'band-aid', 'plaster', 'gauze', 'kit'],
   ['bp', 'monitor', 'oximeter', 'syrup', 'cough', 'inhaler', 'balm', 'spray'],
   ['queso', 'cheese', 'quesillo', 'cheddar', 'oaxaca'],
   ['tortilla', 'tortillas', 'maiz'],
@@ -925,6 +965,7 @@ const STOP_WORDS = new Set([
   'moodu', 'teen', 'char', 'paanch', 'uno', 'dos', 'tres', 'moja', 'mbili', 'tatu', 'pav', 'kilo',
   'kg', 'gram', 'grams', 'litre', 'liter', 'ml', 'piece', 'pcs', 'plate', 'cup', 'packet', 'bottle',
   'strip', 'box', 'aur', 'mattu', 'baki', 'baaki', 'today', 'pickup', 'pick', 'shop', 'store',
+  'half', 'quarter', 'aadha', 'adha', 'ardha',
 ]);
 
 function phoneticSkeleton(word: string): string {
@@ -971,7 +1012,7 @@ function scoreCatalogItemMatch(
   clauseLower: string,
   clauseTokens: string[],
   item: MenuItem
-): { score: number; matchedTokenIndex: number } {
+): { score: number; matchedTokenIndex: number; matchedTokenLength: number } {
   const itemNameLower = item.name.toLowerCase();
   const aliasLowers = (item.localAliases || []).map((a) => a.toLowerCase());
   const itemHaystack = `${itemNameLower} ${aliasLowers.join(' ')}`;
@@ -979,17 +1020,28 @@ function scoreCatalogItemMatch(
 
   let bestScore = 0;
   let matchedTokenIndex = -1;
+  let matchedTokenLength = 4;
+
+  const recordSpan = (score: number, idx: number, len: number) => {
+    if (score > bestScore) {
+      bestScore = score;
+      if (idx >= 0) {
+        matchedTokenIndex = idx;
+        matchedTokenLength = Math.max(2, len);
+      }
+    } else if (score === bestScore && idx >= 0 && (matchedTokenIndex < 0 || idx < matchedTokenIndex)) {
+      matchedTokenIndex = idx;
+      matchedTokenLength = Math.max(2, len);
+    }
+  };
 
   // 1) Direct full alias or full name substring match
   if (clauseLower.includes(itemNameLower)) {
-    bestScore = Math.max(bestScore, 100);
-    matchedTokenIndex = clauseLower.indexOf(itemNameLower);
+    recordSpan(100, clauseLower.indexOf(itemNameLower), itemNameLower.length);
   }
   for (const al of aliasLowers) {
     if (al.length >= 3 && clauseLower.includes(al)) {
-      bestScore = Math.max(bestScore, 92);
-      const idx = clauseLower.indexOf(al);
-      if (matchedTokenIndex < 0 || idx < matchedTokenIndex) matchedTokenIndex = idx;
+      recordSpan(92, clauseLower.indexOf(al), al.length);
     }
   }
 
@@ -1001,8 +1053,7 @@ function scoreCatalogItemMatch(
     for (const iTok of itemTokens) {
       if (iTok.length < 3) continue;
       if (cTok === iTok) {
-        bestScore = Math.max(bestScore, iTok.length >= 4 ? 85 : 70);
-        if (matchedTokenIndex < 0 || (tokPos >= 0 && tokPos < matchedTokenIndex)) matchedTokenIndex = tokPos;
+        recordSpan(iTok.length >= 4 ? 85 : 70, tokPos, cTok.length);
         continue;
       }
       if (
@@ -1010,23 +1061,19 @@ function scoreCatalogItemMatch(
         iTok.length >= 4 &&
         (iTok.startsWith(cTok) || cTok.startsWith(iTok) || iTok.includes(cTok) || cTok.includes(iTok))
       ) {
-        bestScore = Math.max(bestScore, iTok.startsWith(cTok) || cTok.startsWith(iTok) ? 74 : 68);
-        if (matchedTokenIndex < 0 || (tokPos >= 0 && tokPos < matchedTokenIndex)) matchedTokenIndex = tokPos;
+        recordSpan(iTok.startsWith(cTok) || cTok.startsWith(iTok) ? 74 : 68, tokPos, cTok.length);
         continue;
       }
       const iSkel = phoneticSkeleton(iTok);
       if (cSkel.length >= 3 && cSkel === iSkel) {
-        bestScore = Math.max(bestScore, 80);
-        if (matchedTokenIndex < 0 || (tokPos >= 0 && tokPos < matchedTokenIndex)) matchedTokenIndex = tokPos;
+        recordSpan(80, tokPos, cTok.length);
         continue;
       }
       const maxDist = cTok.length >= 6 && iTok.length >= 6 ? 2 : cTok.length >= 4 && iTok.length >= 4 ? 1 : 0;
       if (maxDist > 0) {
         const dist = Math.min(levenshteinDistance(cTok, iTok), levenshteinDistance(cSkel, iSkel));
         if (dist <= maxDist) {
-          const fuzzyScore = dist === 1 ? 68 : 58;
-          bestScore = Math.max(bestScore, fuzzyScore);
-          if (matchedTokenIndex < 0 || (tokPos >= 0 && tokPos < matchedTokenIndex)) matchedTokenIndex = tokPos;
+          recordSpan(dist === 1 ? 68 : 58, tokPos, cTok.length);
         }
       }
     }
@@ -1044,9 +1091,7 @@ function scoreCatalogItemMatch(
     for (const kw of group) {
       if (kw.includes(' ')) {
         if (clauseLower.includes(kw)) {
-          bestScore = Math.max(bestScore, 86);
-          const idx = clauseLower.indexOf(kw);
-          if (matchedTokenIndex < 0 || idx < matchedTokenIndex) matchedTokenIndex = idx;
+          recordSpan(86, clauseLower.indexOf(kw), kw.length);
         }
       } else {
         for (const cTok of clauseTokens) {
@@ -1055,16 +1100,14 @@ function scoreCatalogItemMatch(
             (cTok.length >= 4 && kw.length >= 4 && phoneticSkeleton(cTok) === phoneticSkeleton(kw)) ||
             (cTok.length >= 5 && kw.length >= 5 && levenshteinDistance(cTok, kw) <= 1);
           if (exactOrPhonetic) {
-            bestScore = Math.max(bestScore, 78);
-            const idx = clauseLower.indexOf(cTok);
-            if (matchedTokenIndex < 0 || (idx >= 0 && idx < matchedTokenIndex)) matchedTokenIndex = idx;
+            recordSpan(78, clauseLower.indexOf(cTok), cTok.length);
           }
         }
       }
     }
   }
 
-  return { score: bestScore, matchedTokenIndex };
+  return { score: bestScore, matchedTokenIndex, matchedTokenLength };
 }
 
 export function parseCustomerVoiceOrder(
@@ -1078,32 +1121,38 @@ export function parseCustomerVoiceOrder(
   const lower = normalizedText.toLowerCase();
   const colloquialMatches = detectColloquialUnits(utterance);
 
-  // 1) Detect spoken checkout mode: Buy Once vs Weekly Khata vs Biweekly Khata
+  // 1) Detect spoken checkout mode: Buy Once vs Weekly Ledger vs Biweekly Ledger
   let detectedCheckoutMode: 'buy_once' | 'ledger_weekly' | 'ledger_biweekly' = 'ledger_weekly';
+  let paymentModeExplicit = false;
   if (
     /\b(biweekly|bi-weekly|quincenal|14\s*day|15\s*day|fortnight|pakshik|do\s+hafte)\b/i.test(lower)
   ) {
     detectedCheckoutMode = 'ledger_biweekly';
+    paymentModeExplicit = true;
   } else if (
     /\b(pago\s+[uú]nico|buy\s+once|pay\s+now|instant\s+pay|cash\s+only|ek\s+baar|abhi\s+pay|lipa\s+sasa)\b/i.test(
       lower
     )
   ) {
     detectedCheckoutMode = 'buy_once';
+    paymentModeExplicit = true;
   } else if (
     /\b(weekly|wiki|semanal|khata|daftari|cuenta|ledger|tab|credit)\b/i.test(lower)
   ) {
     detectedCheckoutMode = 'ledger_weekly';
+    paymentModeExplicit = true;
   }
 
-  // 2) Split utterance into item clauses across multilingual conjunctions & punctuation
+  // 2) Split utterance into item clauses across multilingual conjunctions, commas, and non-decimal periods
   const clauses = normalizedText
-    .split(/\s*(?:\baur\b|\bmattu\b|\band\b|\bplus\b|\bna\b|\by\b|,|;|\/)\s*/i)
+    .split(/\s*(?:\baur\b|\btatha\b|\bmattu\b|\bhaagu\b|\bmatrum\b|\bmariyu\b|\band\b|\bplus\b|\bna\b|\by\b|,|;|\/|&|\+|\n|(?<!\d)\.(?!\d))\s*/i)
     .map((c) => c.trim())
     .filter(Boolean);
 
-  const resolvedItems: (OrderItemLine & { normalizedNote: string; colloquialMatched?: string })[] = [];
-  const usedIds = new Set<string>();
+  const resolvedById = new Map<
+    string,
+    OrderItemLine & { normalizedNote: string; colloquialMatched?: string }
+  >();
 
   for (const clause of clauses) {
     const clauseLower = clause.toLowerCase();
@@ -1112,63 +1161,82 @@ export function parseCustomerVoiceOrder(
     // Score every catalog item in the active store against this clause
     const scoredMatches = catalog
       .map((item) => {
-        const { score, matchedTokenIndex } = scoreCatalogItemMatch(clauseLower, clauseTokens, item);
-        return { item, score, matchedTokenIndex };
+        const { score, matchedTokenIndex, matchedTokenLength } = scoreCatalogItemMatch(
+          clauseLower,
+          clauseTokens,
+          item
+        );
+        return { item, score, matchedTokenIndex, matchedTokenLength };
       })
       .filter((entry) => entry.score >= 58)
       .sort((a, b) => b.score - a.score);
 
     if (scoredMatches.length === 0) continue;
 
-    // Detect if a single clause mentions multiple distinct items without conjunctions
-    // (e.g., "2 kg atta 1 pav paneer"): keep matches anchored at well-separated positions
+    // Detect ALL distinct items mentioned inside a single clause (even without conjunctions,
+    // e.g. "2 kg atta 1 pav paneer 2 milk" -> 3 distinct non-overlapping spans)
     const selectedEntries: typeof scoredMatches = [];
     for (const candidate of scoredMatches) {
-      if (usedIds.has(candidate.item.id)) continue;
-      const overlapsExisting = selectedEntries.some(
-        (existing) =>
-          existing.matchedTokenIndex >= 0 &&
-          candidate.matchedTokenIndex >= 0 &&
-          Math.abs(existing.matchedTokenIndex - candidate.matchedTokenIndex) < 4
-      );
-      if (selectedEntries.length === 0 || (!overlapsExisting && candidate.score >= 70)) {
+      const overlapsExisting = selectedEntries.some((existing) => {
+        if (existing.item.id === candidate.item.id) return true;
+        if (existing.matchedTokenIndex < 0 || candidate.matchedTokenIndex < 0) return false;
+        const existStart = existing.matchedTokenIndex;
+        const existEnd = existing.matchedTokenIndex + existing.matchedTokenLength;
+        const candStart = candidate.matchedTokenIndex;
+        const candEnd = candidate.matchedTokenIndex + candidate.matchedTokenLength;
+        return candStart < existEnd && existStart < candEnd;
+      });
+      if (selectedEntries.length === 0 || (!overlapsExisting && candidate.score >= 68)) {
         selectedEntries.push(candidate);
       }
     }
 
-    // Order selected items by their appearance in the clause so each gets its own preceding quantity slice
+    // Order selected items by appearance in the clause so each receives its exact own quantity window
     selectedEntries.sort((a, b) => a.matchedTokenIndex - b.matchedTokenIndex);
 
     for (let idx = 0; idx < selectedEntries.length; idx++) {
       const entry = selectedEntries[idx];
-      if (usedIds.has(entry.item.id)) continue;
-      usedIds.add(entry.item.id);
 
       let quantitySegment = clause;
       if (selectedEntries.length > 1 && entry.matchedTokenIndex >= 0) {
-        const startPos = idx === 0 ? 0 : Math.max(0, selectedEntries[idx - 1].matchedTokenIndex + 4);
-        const endPos = Math.min(clause.length, entry.matchedTokenIndex + 16);
-        quantitySegment = clause.slice(startPos, endPos).trim() || clause;
+        const prev = idx > 0 ? selectedEntries[idx - 1] : null;
+        const next = idx + 1 < selectedEntries.length ? selectedEntries[idx + 1] : null;
+        const startPos = prev ? Math.max(0, prev.matchedTokenIndex + prev.matchedTokenLength) : 0;
+        const itemEnd = entry.matchedTokenIndex + entry.matchedTokenLength;
+        // Prefer the quantity immediately before this item; only peek after if nothing numeric precedes it
+        const beforeSlice = clause.slice(startPos, itemEnd).trim();
+        const afterEnd = next ? Math.max(itemEnd, next.matchedTokenIndex) : clause.length;
+        const hasQtyBefore =
+          /\d|\b(?:pav|half|quarter|aadha|adha|ardha|dozen|darjan|one|two|three|four|five|six|seven|eight|nine|ten|ek|do|teen|char|paanch|ondu|eradu|mooru|naalku|aidu|onnu|rendu|moonu|naalu|anju|okati|moodu)\b/i.test(
+            beforeSlice
+          );
+        quantitySegment = hasQtyBefore
+          ? beforeSlice
+          : clause.slice(startPos, afterEnd).trim() || beforeSlice || clause;
       }
 
       const { multiplier, normalizedLabel, colloquialMatched } = normalizeQuantityForItem(
         quantitySegment,
         entry.item
       );
+      const existing = resolvedById.get(entry.item.id);
+      const nextQty = Number(((existing?.quantity || 0) + multiplier).toFixed(2));
       const unitMinor = toMinorUnits(entry.item.price, currencyCode);
-      const lineTotal = fromMinorUnits(Math.round(unitMinor * multiplier), currencyCode);
-      resolvedItems.push({
+      const lineTotal = fromMinorUnits(Math.round(unitMinor * nextQty), currencyCode);
+      resolvedById.set(entry.item.id, {
         itemId: entry.item.id,
         name: entry.item.name,
         unit: entry.item.unit,
-        quantity: multiplier,
+        quantity: nextQty,
         unitPrice: entry.item.price,
         lineTotal,
-        normalizedNote: normalizedLabel,
-        colloquialMatched,
+        normalizedNote: existing ? `${nextQty}× ${entry.item.unit}` : normalizedLabel,
+        colloquialMatched: existing?.colloquialMatched || colloquialMatched,
       });
     }
   }
+
+  const resolvedItems = Array.from(resolvedById.values());
 
   const bill = calculateSplitBillMinorUnits(
     resolvedItems,
@@ -1196,6 +1264,7 @@ export function parseCustomerVoiceOrder(
   return {
     items: resolvedItems,
     detectedCheckoutMode,
+    paymentModeExplicit,
     colloquialMatches,
     nativeTranscript: utterance.trim(),
     englishTranslation,

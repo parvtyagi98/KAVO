@@ -436,30 +436,47 @@ export function CustomerPortal() {
     setVoiceLang(langCode);
     setVoiceParseAttempted(true);
 
+    // Snapshot cart before this voice/text turn so both instant preview and async Gemini response
+    // atomically merge ALL spoken items at once without wiping prior cart items or double-counting.
+    const baseCartSnapshot: Record<string, number> = { ...cart };
+    const baseExtrasSnapshot: Record<string, OrderItemLine> = { ...voiceCustomItems };
+
     const applyParsed = (parsed: ParsedCustomerVoiceOrder) => {
       setParsedVoice(parsed);
       if (parsed.items.length === 0) {
         return;
       }
-      setCheckoutMode(parsed.detectedCheckoutMode);
-      const nextCart: Record<string, number> = {};
-      const nextExtras: Record<string, OrderItemLine> = {};
+      if (parsed.paymentModeExplicit) {
+        setCheckoutMode(parsed.detectedCheckoutMode);
+      }
+
+      const aggregatedById: Record<string, OrderItemLine> = {};
       for (const line of parsed.items) {
         const menuMatch = openMerchant.menu.find((m) => m.id === line.itemId);
         if (menuMatch && menuMatch.stockQty <= 0) continue;
-        nextCart[line.itemId] = line.quantity;
-        if (!menuMatch) {
-          nextExtras[line.itemId] = {
-            itemId: line.itemId,
-            name: line.name,
-            unit: line.unit,
-            quantity: line.quantity,
-            unitPrice: line.unitPrice,
-            lineTotal: line.lineTotal,
-          };
-        }
+        const prev = aggregatedById[line.itemId];
+        const nextQty = Number(((prev?.quantity || 0) + line.quantity).toFixed(2));
+        aggregatedById[line.itemId] = {
+          itemId: line.itemId,
+          name: menuMatch ? menuMatch.name : line.name,
+          unit: menuMatch ? menuMatch.unit : line.unit,
+          quantity: nextQty,
+          unitPrice: menuMatch ? menuMatch.price : line.unitPrice,
+          lineTotal: Number((nextQty * (menuMatch ? menuMatch.price : line.unitPrice)).toFixed(2)),
+        };
       }
-      if (Object.keys(nextCart).length > 0) {
+
+      const matchedEntries = Object.values(aggregatedById);
+      if (matchedEntries.length > 0) {
+        const nextCart: Record<string, number> = { ...baseCartSnapshot };
+        const nextExtras: Record<string, OrderItemLine> = { ...baseExtrasSnapshot };
+        for (const entry of matchedEntries) {
+          nextCart[entry.itemId] = entry.quantity;
+          const menuMatch = openMerchant.menu.find((m) => m.id === entry.itemId);
+          if (!menuMatch) {
+            nextExtras[entry.itemId] = entry;
+          }
+        }
         setCart(nextCart);
         setVoiceCustomItems(nextExtras);
       }
@@ -1288,12 +1305,16 @@ export function CustomerPortal() {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800">
                       <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
-                      <span>Voice order added to cart</span>
+                      <span>
+                        {parsedVoice.items.length > 1
+                          ? `Added ${parsedVoice.items.length} items to cart`
+                          : 'Voice order added to cart'}
+                      </span>
                     </div>
                     <span className="rounded-md border border-emerald-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
-                      {parsedVoice.detectedCheckoutMode === 'buy_once'
+                      {checkoutMode === 'buy_once'
                         ? 'Buy Once · Pay Now'
-                        : parsedVoice.detectedCheckoutMode === 'ledger_biweekly'
+                        : checkoutMode === 'ledger_biweekly'
                           ? 'Biweekly Ledger'
                           : 'Weekly Ledger'}
                     </span>
@@ -1315,6 +1336,14 @@ export function CustomerPortal() {
                       </span>
                     ))}
                   </div>
+                  {parsedVoice.englishTranslation &&
+                    parsedVoice.englishTranslation !== 'No store catalog items matched yet' &&
+                    parsedVoice.englishTranslation.toLowerCase() !== voiceInput.trim().toLowerCase() && (
+                      <div className="text-[11px] text-slate-600">
+                        <span className="font-semibold text-slate-700">English:</span>{' '}
+                        {parsedVoice.englishTranslation}
+                      </div>
+                    )}
                 </div>
               )}
 

@@ -1,11 +1,7 @@
-import { Type } from '@google/genai';
 import type { MenuItem } from '../types/tvarita';
 import { detectPromptInjection, fromMinorUnits, toMinorUnits } from './deterministicCore';
 import {
   formatGeminiDiagnosticError,
-  GEMINI_FLASH_MODEL,
-  getGeminiClient,
-  stripMarkdownCodeFences,
   type AiEngineMode,
 } from './geminiClient';
 
@@ -533,84 +529,6 @@ export async function extractInvoiceViaGeminiOrFallback(params: {
       }
     } catch (err) {
       diagnosticErrorReason = err instanceof Error ? err.message : 'Network error';
-    }
-
-    // Shared SDK path via getGeminiClient() for static Vercel deployments (gemini-2.5-flash)
-    const ai = getGeminiClient();
-    if (ai) {
-      try {
-        const safeMime =
-          mimeType === 'application/pdf' || mimeType.startsWith('image/')
-            ? mimeType
-            : 'image/jpeg';
-        const sdkRes = await ai.models.generateContent({
-          model: GEMINI_FLASH_MODEL,
-          contents: {
-            parts: [
-              { inlineData: { mimeType: safeMime, data: base64Data } },
-              {
-                text: `Extract all wholesale line items from this supplier invoice (${file.name}) in ${currencyCode}. Return supplierName, invoiceNumber, and rows with itemName, hsnCode, wholesaleUnit, quantity, unitCost, taxPercent, retailUnitHint.`,
-              },
-            ],
-          },
-          config: {
-            responseMimeType: 'application/json',
-            responseSchema: {
-              type: Type.OBJECT,
-              properties: {
-                supplierName: { type: Type.STRING },
-                invoiceNumber: { type: Type.STRING },
-                rows: {
-                  type: Type.ARRAY,
-                  items: {
-                    type: Type.OBJECT,
-                    properties: {
-                      itemName: { type: Type.STRING },
-                      hsnCode: { type: Type.STRING },
-                      wholesaleUnit: { type: Type.STRING },
-                      quantity: { type: Type.NUMBER },
-                      unitCost: { type: Type.NUMBER },
-                      taxPercent: { type: Type.NUMBER },
-                      retailUnitHint: { type: Type.STRING },
-                    },
-                  },
-                },
-              },
-            },
-          },
-        });
-        const raw = stripMarkdownCodeFences(sdkRes.text || '');
-        if (raw) {
-          const parsed = JSON.parse(raw) as {
-            supplierName?: string;
-            invoiceNumber?: string;
-            rows?: RawInvoiceLine[];
-          };
-          if (Array.isArray(parsed.rows) && parsed.rows.length > 0) {
-            const disambiguated = disambiguateInvoiceRowsWithHsn(
-              parsed.rows,
-              existingCatalog,
-              currencyCode
-            );
-            const guard = validateStockFilingRows(disambiguated, currencyCode);
-            return {
-              engine: 'gemini_live',
-              sourceKind: isPdf ? 'pdf' : 'photo',
-              sourceLabel: file.name,
-              supplierName: parsed.supplierName || 'Verified Wholesale Supplier',
-              invoiceNumber:
-                parsed.invoiceNumber || `INV-${Date.now().toString(36).slice(-4).toUpperCase()}`,
-              rows: disambiguated,
-              guardrailPassed: guard.passed,
-              guardrailWarnings: guard.warnings,
-              totalWholesaleValue: guard.totalWholesaleValue,
-              latencyMs: Math.max(1, Math.round(performance.now() - t0)),
-            };
-          }
-        }
-      } catch (err) {
-        diagnosticErrorReason = err instanceof Error ? err.message : String(err || 'Gemini OCR error');
-      }
     }
   }
 
