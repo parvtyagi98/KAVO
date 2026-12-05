@@ -25,12 +25,32 @@ declare const __GEMINI_API_KEY__: string | undefined;
 export const GEMINI_FLASH_MODEL = 'gemini-2.5-flash';
 const GEMINI_VOICE_MODEL = GEMINI_FLASH_MODEL;
 
-function resolveRuntimeGeminiKey(): string {
-  const apiKey = (typeof __GEMINI_API_KEY__ !== 'undefined' ? __GEMINI_API_KEY__ : '').trim();
-  if (!apiKey || apiKey === 'MY_GEMINI_API_KEY' || apiKey.length < 10) {
+export function getGeminiApiKey(): string {
+  let key = '';
+  try {
+    key = import.meta.env.VITE_GEMINI_API_KEY || '';
+  } catch {
+    // ignore unavailable import.meta.env
+  }
+  if (!key) {
+    try {
+      key = __GEMINI_API_KEY__ || '';
+    } catch {
+      // ignore undefined build constant
+    }
+  }
+  if (!key) {
+    try {
+      key = process.env.GEMINI_API_KEY || process.env.API_KEY || '';
+    } catch {
+      // ignore unavailable process.env
+    }
+  }
+  const trimmed = String(key || '').trim();
+  if (!trimmed || trimmed === 'MY_GEMINI_API_KEY' || trimmed.length < 10) {
     return '';
   }
-  return apiKey;
+  return trimmed;
 }
 
 let cachedClientEntry: { apiKey: string; client: GoogleGenAI } | null = null;
@@ -40,7 +60,7 @@ let cachedClientEntry: { apiKey: string; client: GoogleGenAI } | null = null;
  * Resolves VITE_GEMINI_API_KEY / GEMINI_API_KEY / API_KEY and returns a GoogleGenAI client.
  */
 export function getGeminiClient(): GoogleGenAI | null {
-  const apiKey = resolveRuntimeGeminiKey();
+  const apiKey = getGeminiApiKey();
   if (!apiKey) return null;
   if (cachedClientEntry && cachedClientEntry.apiKey === apiKey) {
     return cachedClientEntry.client;
