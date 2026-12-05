@@ -52,6 +52,7 @@ import {
   type ParsedCustomerVoiceOrder,
 } from '../lib/deterministicCore';
 import {
+  normalizeAudioMimeType,
   parseOrderWithGeminiOrFallback,
   transcribeAudioOrderWithGemini,
   type AiEngineMode,
@@ -158,6 +159,7 @@ export function CustomerPortal() {
   const [voiceCaptureMode, setVoiceCaptureMode] = useState<VoiceCaptureMode>('idle');
   const [voiceBarLevels, setVoiceBarLevels] = useState<number[]>([0.2, 0.28, 0.22, 0.3, 0.24, 0.28, 0.2]);
   const [micNotice, setMicNotice] = useState<string | null>(null);
+  const [aiKeyMissingWarning, setAiKeyMissingWarning] = useState(false);
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const mediaStreamRef = useRef<MediaStream | null>(null);
@@ -285,6 +287,7 @@ export function CustomerPortal() {
     setInjectionAlert(null);
     setCustomerNote('');
     setMicNotice(null);
+    setAiKeyMissingWarning(false);
     setCheckoutOpen(false);
     setVoiceLang(activeCustomer?.preferredLanguage || language || 'hi');
   }, [openMerchant?.id]);
@@ -525,6 +528,7 @@ export function CustomerPortal() {
       setVoiceCaptureMode('idle');
       setAiEngineMode(enriched.engine);
       setLastOrderEngine(enriched.engine);
+      setAiKeyMissingWarning(Boolean(enriched.apiKeyMissing));
       if (enriched.injectionBlocked) {
         setParsedVoice(null);
         setVoiceParseAttempted(false);
@@ -695,11 +699,11 @@ export function CustomerPortal() {
             lastSpeechAtRef.current = now;
           }
 
-          // Auto-finish after 4 seconds of silence once speech has started
+          // Auto-finish after 5 seconds of silence once speech has started
           if (
             speechStartedRef.current &&
             lastSpeechAtRef.current > 0 &&
-            now - lastSpeechAtRef.current >= 4000
+            now - lastSpeechAtRef.current >= 5000
           ) {
             finishVoiceCapture(activeVoiceLang);
             return;
@@ -780,14 +784,15 @@ export function CustomerPortal() {
           const capturedSpeech = speechTranscriptRef.current.trim();
 
           if (chunks.length > 0) {
-            const audioMime = chosenMime || recorder.mimeType || 'audio/webm';
-            const blob = new Blob(chunks, { type: audioMime });
+            const rawMime = chosenMime || recorder.mimeType || 'audio/webm';
+            const cleanAudioMime = normalizeAudioMimeType(rawMime);
+            const blob = new Blob(chunks, { type: cleanAudioMime });
             setVoiceCaptureMode('transcribing');
             try {
               const base64Audio = await blobToBase64(blob);
               applyVoiceOrderToCart(capturedSpeech, activeVoiceLang, undefined, {
                 base64Audio,
-                audioMimeType: audioMime,
+                audioMimeType: cleanAudioMime,
               });
               return;
             } catch {
@@ -852,16 +857,16 @@ export function CustomerPortal() {
           }
         };
 
-        // Never fail on no-speech or aborted; MediaRecorder + Gemini continues seamlessly
+        // SpeechRecognition is visual preview ONLY: catch errors/end silently and NEVER stop active MediaRecorder
         rec.onerror = () => {
           recognitionRef.current = null;
         };
 
         rec.onend = () => {
           recognitionRef.current = null;
-          // If MediaRecorder is not available, finalize when SpeechRecognition ends naturally
+          // Only finalize via SpeechRecognition if MediaRecorder is not actively recording
           if (!mediaRecorderRef.current || mediaRecorderRef.current.state !== 'recording') {
-            if (!isFinishingCaptureRef.current) {
+            if (!isFinishingCaptureRef.current && speechTranscriptRef.current.trim()) {
               finishVoiceCapture(activeVoiceLang);
             }
           }
@@ -1196,7 +1201,7 @@ export function CustomerPortal() {
                   </span>
                   {isListening && (
                     <span className="text-xs font-medium text-slate-500">
-                      Noise-filtered · auto-finishes after 4s pause
+                      Noise-filtered · auto-finishes after 5s pause
                     </span>
                   )}
                 </div>
@@ -1291,6 +1296,11 @@ export function CustomerPortal() {
                   </div>
                 )}
 
+              {aiKeyMissingWarning && (
+                <div className="rounded-xl border border-amber-200 bg-amber-50/75 px-4 py-2 text-xs font-medium text-amber-800">
+                  AI Voice Key missing — using local keyword matcher
+                </div>
+              )}
               {micNotice && (
                 <div className="rounded-xl border border-blue-100 bg-blue-50/70 px-4 py-2.5 text-xs text-slate-700">
                   {micNotice}

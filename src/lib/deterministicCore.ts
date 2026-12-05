@@ -77,46 +77,46 @@ const NATIVE_SCRIPT_REPLACEMENTS: [RegExp, string][] = [
   [/दस|ಹತ್ತು/g, ' 10 '],
   // Native-script common product terms (Hindi, Kannada, Tamil, Telugu)
   [/पनीर|ಪನೀರ್|பனீர்|పనీర్/g, ' paneer '],
-  [/आटा|अट्टा|ಹಿಟ್ಟು|ಗೋಧಿ|கோதுமை/g, ' atta '],
+  [/आटा|अट्टा|ಹಿಟ್ಟು|ಗೋಧಿ|கோதுமை|மாவு|గోధుమ|పిండి/g, ' atta '],
   [/दूध|ಹಾಲು|பால்|పాలు/g, ' milk '],
   [/दाल|तूर|ಬೇಳೆ|பருப்பு|పప్పు/g, ' dal '],
   [/चावल|ಅಕ್ಕಿ|அரிசி|బియ్యం/g, ' rice '],
-  [/तेल|ಎಣ್ಣೆ|எண்ணெய்/g, ' oil '],
-  [/घी|ತುಪ್ಪ/g, ' ghee '],
-  [/दही|ಮೊಸರು/g, ' curd '],
-  [/नमक|ಉಪ್ಪು/g, ' salt '],
-  [/चीनी|शक्कर|ಸಕ್ಕರೆ/g, ' sugar '],
-  [/गुड़|ಬೆಲ್ಲ/g, ' jaggery '],
-  [/डोसा|ದೋಸೆ|தோசை/g, ' dosa '],
-  [/इडली|ಇಡ್ಲಿ|இட்லி/g, ' idli '],
-  [/वड़ा|ವಡೆ/g, ' vada '],
-  [/कॉफी|ಕಾಫಿ|காபி/g, ' coffee '],
-  [/चाय|ಚಹಾ|ಟೀ/g, ' tea '],
-  [/ब्रेड|ಬ್ರೆಡ್|पाव\s*रोटी/g, ' bread '],
+  [/तेल|ಎಣ್ಣೆ|எண்ணெய்|నూనె/g, ' oil '],
+  [/घी|ತುಪ್ಪ|நெய்|నెయ్యి/g, ' ghee '],
+  [/दही|ಮೊಸರು|தயிர்|పెరుగు/g, ' curd '],
+  [/नमक|ಉಪ್ಪು|உப்பு|ఉప్పు/g, ' salt '],
+  [/चीनी|शक्कर|ಸಕ್ಕರೆ|சர்க்கரை|చక్కెర/g, ' sugar '],
+  [/गुड़|ಬೆಲ್ಲ|வெல்லம்|బెల్లం/g, ' jaggery '],
+  [/डोसा|ದೋಸೆ|தோசை|దోస/g, ' dosa '],
+  [/इडली|ಇಡ್ಲಿ|இட்லி|ఇడ్లీ/g, ' idli '],
+  [/वड़ा|ವಡೆ|வடை|వడ/g, ' vada '],
+  [/कॉफी|ಕಾಫಿ|காபி|కాఫీ/g, ' coffee '],
+  [/चाय|ಚಹಾ|ಟೀ|தேநீர்|టీ/g, ' tea '],
+  [/ब्रेड|ಬ್ರೆಡ್|पाव\s*रोटी|ரொட்டி/g, ' bread '],
   [/क्रोइसैन|ಕ್ರೋಸೆಂಟ್/g, ' croissant '],
-  [/डोलो|पैरासिटामोल|ಪ್ಯಾರಸಿಟಮಾಲ್|ಡೋಲೋ/g, ' paracetamol '],
-  [/विटामिन|ವಿಟಮಿನ್/g, ' vitamin '],
+  [/डोलो|पैरासिटामोल|ಪ್ಯಾರಸಿಟಮಾಲ್|ಡೋಲೋ|பாராசிட்டமால்/g, ' paracetamol '],
+  [/विटामिन|ವಿಟಮಿನ್|வைட்டமின்/g, ' vitamin '],
   [/ओआरएस|ಒಆರ್ಎಸ್/g, ' ors '],
   [/थर्मामीटर|ಥರ್ಮಾಮೀಟರ್/g, ' thermometer '],
   [/सैनिटाइजर|ಸ್ಯಾನಿಟೈಸರ್/g, ' sanitizer '],
   [/मास्क|ಮಾಸ್ಕ್/g, ' mask '],
   [/पट्टी|बैंडेज|ಬ್ಯಾಂಡೇಜ್/g, ' bandage '],
-  [/खाता|ಖಾತೆ/g, ' khata '],
+  [/खाता|ಖಾತೆ|லெட்ஜர்/g, ' khata '],
   [/साप्ताहिक|ವಾರದ/g, ' weekly '],
   [/अभी\s*पे|तुरंत/g, ' pay now '],
 ];
 
 const SPOKEN_NUMBER_WORDS: [RegExp, number][] = [
-  [/\b(?:ten|das|hattu|diez|kumi)\b/gi, 10],
-  [/\b(?:nine|nau|ombattu|nueve|tisa)\b/gi, 9],
-  [/\b(?:eight|aath|ath|entu|ocho|nane)\b/gi, 8],
-  [/\b(?:seven|saat|sat|elu|yelu|siete|saba)\b/gi, 7],
-  [/\b(?:six|chhe|che|aaru|seis|sita)\b/gi, 6],
-  [/\b(?:five|paanch|panch|aidu|ayidu|cinco|tano|matano)\b/gi, 5],
-  [/\b(?:four|char|chaar|naalku|nalku|cuatro|nne|manne)\b/gi, 4],
-  [/\b(?:three|teen|tin|mooru|muru|tres|tatu|matatu)\b/gi, 3],
-  [/\b(?:two|do|doo|eradu|yeradu|rendu|dos|mbili|mawili)\b/gi, 2],
-  [/\b(?:one|ek|ondu|uno|una|un|moja)\b/gi, 1],
+  [/\b(?:ten|das|hattu|pattu|padi|diez|kumi)\b/gi, 10],
+  [/\b(?:nine|nau|ombattu|onbadhu|tommidi|nueve|tisa)\b/gi, 9],
+  [/\b(?:eight|aath|ath|entu|ettu|enimidi|ocho|nane)\b/gi, 8],
+  [/\b(?:seven|saat|sat|elu|yelu|ezhu|edu|siete|saba)\b/gi, 7],
+  [/\b(?:six|chhe|che|aaru|aru|seis|sita)\b/gi, 6],
+  [/\b(?:five|paanch|panch|aidu|ayidu|anju|aindhu|cinco|tano|matano)\b/gi, 5],
+  [/\b(?:four|char|chaar|naalku|nalku|naalu|nalugu|naalugu|cuatro|nne|manne)\b/gi, 4],
+  [/\b(?:three|teen|tin|mooru|muru|moonu|moondru|moodu|tres|tatu|matatu)\b/gi, 3],
+  [/\b(?:two|do|doo|eradu|yeradu|rendu|irandu|dos|mbili|mawili)\b/gi, 2],
+  [/\b(?:one|ek|ondu|onnu|onru|okati|oka|uno|una|un|moja)\b/gi, 1],
 ];
 
 function convertRegionalDigits(input: string): string {
@@ -884,41 +884,46 @@ export interface ParsedCustomerVoiceOrder {
 
 const CUSTOMER_SYNONYM_GROUPS: string[][] = [
   ['paneer', 'panir', 'panner', 'malai paneer', 'cottage cheese'],
-  ['milk', 'doodh', 'dudh', 'haalu', 'halu', 'paal', 'maziwa', 'leche', 'nandini', 'shubham'],
-  ['atta', 'aata', 'ata', 'chakki', 'wheat', 'flour', 'gehun', 'godhi', 'hittu', 'unga'],
-  ['dal', 'daal', 'toor', 'tur', 'arhar', 'bele', 'togari', 'lentil'],
-  ['rice', 'chawal', 'akki', 'sona', 'masoori', 'basmati', 'arroz', 'kome'],
-  ['oil', 'tel', 'enne', 'groundnut', 'sunflower', 'mustard', 'olive', 'aceite'],
-  ['ghee', 'tuppa', 'clarified butter'],
-  ['curd', 'dahi', 'mosaru', 'yogurt'],
-  ['dosa', 'dose', 'masala dosa', 'mysore'],
-  ['idli', 'idly', 'vada', 'wada', 'sambar', 'mallige'],
-  ['coffee', 'kaapi', 'kapi', 'filter coffee', 'latte', 'espresso', 'cappuccino', 'kahawa', 'qahwa', 'cold brew', 'flat white'],
-  ['tea', 'chai', 'masala chai'],
-  ['croissant', 'croisant', 'butter croissant', 'pastry'],
-  ['sourdough', 'bread', 'loaf', 'boule', 'bagel', 'bun', 'concha', 'pan'],
-  ['paracetamol', 'dolo', 'crocin', 'fever', 'tablet', '650'],
-  ['ors', 'electral', 'hydration', 'rehydration'],
+  ['milk', 'doodh', 'dudh', 'haalu', 'halu', 'paal', 'paalu', 'palu', 'maziwa', 'leche', 'nandini', 'shubham'],
+  ['atta', 'aata', 'ata', 'chakki', 'wheat', 'flour', 'gehun', 'godhi', 'hittu', 'godhumai', 'maavu', 'mavu', 'pindi', 'unga', 'harina'],
+  ['dal', 'daal', 'toor', 'tur', 'arhar', 'bele', 'togari', 'paruppu', 'pappu', 'lentil', 'frijol', 'frijoles'],
+  ['rice', 'chawal', 'akki', 'arisi', 'biyyam', 'sona', 'masoori', 'basmati', 'arroz', 'mchele', 'pilau', 'kome'],
+  ['oil', 'tel', 'enne', 'ennai', 'nune', 'groundnut', 'sunflower', 'mustard', 'olive', 'aceite', 'mafuta'],
+  ['ghee', 'tuppa', 'ney', 'neyyi', 'clarified butter'],
+  ['curd', 'dahi', 'mosaru', 'thayir', 'perugu', 'yogurt'],
+  ['salt', 'namak', 'uppu', 'sal', 'chumvi'],
+  ['sugar', 'cheeni', 'chini', 'sakkare', 'sakkarai', 'chakkera', 'azucar', 'sukari'],
+  ['jaggery', 'gud', 'bella', 'vellam', 'bellam'],
+  ['dosa', 'dose', 'dosai', 'masala dosa', 'mysore'],
+  ['idli', 'idly', 'vada', 'wada', 'vadai', 'sambar', 'mallige'],
+  ['coffee', 'kaapi', 'kapi', 'filter coffee', 'latte', 'espresso', 'cappuccino', 'kahawa', 'qahwa', 'cafe', 'cold brew', 'flat white'],
+  ['tea', 'chai', 'chaha', 'masala chai', 'matcha'],
+  ['croissant', 'croisant', 'butter croissant', 'pastry', 'danish'],
+  ['sourdough', 'bread', 'loaf', 'boule', 'bagel', 'bun', 'roti', 'concha', 'pan', 'mkate'],
+  ['paracetamol', 'dolo', 'crocin', 'fever', 'tablet', 'tablets', '650'],
+  ['ors', 'electral', 'hydration', 'rehydration', 'electrolyte'],
   ['vitamin', 'zinc', 'limcee', 'supplement', 'immunity'],
   ['thermometer', 'digital thermometer', 'temp'],
   ['sanitizer', 'handwash', 'dettol', 'antiseptic'],
   ['bandage', 'bandaid', 'band-aid', 'plaster', 'gauze', 'first aid'],
+  ['bp', 'monitor', 'oximeter', 'syrup', 'cough', 'inhaler', 'balm', 'spray'],
   ['queso', 'cheese', 'quesillo', 'cheddar', 'oaxaca'],
   ['tortilla', 'tortillas', 'maiz'],
-  ['avocado', 'aguacate'],
+  ['avocado', 'aguacate', 'parachichi'],
   ['taco', 'tacos', 'pastor', 'chilaquiles'],
-  ['tomato', 'nyanya', 'tamatar'],
-  ['sukuma', 'mboga', 'greens'],
-  ['dates', 'tamr', 'medjool'],
-  ['egg', 'eggs', 'anda', 'motte'],
+  ['tomato', 'nyanya', 'tamatar', 'takkali'],
+  ['sukuma', 'mboga', 'greens', 'spinach', 'palak'],
+  ['dates', 'tamr', 'medjool', 'khajoor'],
+  ['egg', 'eggs', 'anda', 'motte', 'muttai', 'mayai', 'huevo'],
 ];
 
 const STOP_WORDS = new Set([
   'the', 'for', 'and', 'with', 'from', 'please', 'give', 'send', 'pack', 'add', 'want', 'need',
   'order', 'buy', 'pay', 'now', 'once', 'weekly', 'biweekly', 'khata', 'ledger', 'tab', 'fresh',
-  'organic', 'natural', 'pure', 'mein', 'mein', 'dena', 'kodi', 'bhej', 'chahiye', 'do', 'ek',
-  'ondu', 'eradu', 'mooru', 'naalku', 'aidu', 'teen', 'char', 'paanch', 'pav', 'kilo', 'kg',
-  'gram', 'grams', 'litre', 'liter', 'ml', 'piece', 'pcs', 'plate', 'cup', 'packet', 'bottle',
+  'organic', 'natural', 'pure', 'mein', 'dena', 'kodi', 'bhej', 'chahiye', 'karo', 'do', 'ek',
+  'ondu', 'eradu', 'mooru', 'naalku', 'aidu', 'onnu', 'rendu', 'moonu', 'naalu', 'anju', 'okati',
+  'moodu', 'teen', 'char', 'paanch', 'uno', 'dos', 'tres', 'moja', 'mbili', 'tatu', 'pav', 'kilo',
+  'kg', 'gram', 'grams', 'litre', 'liter', 'ml', 'piece', 'pcs', 'plate', 'cup', 'packet', 'bottle',
   'strip', 'box', 'aur', 'mattu', 'baki', 'baaki', 'today', 'pickup', 'pick', 'shop', 'store',
 ]);
 
@@ -1000,8 +1005,12 @@ function scoreCatalogItemMatch(
         if (matchedTokenIndex < 0 || (tokPos >= 0 && tokPos < matchedTokenIndex)) matchedTokenIndex = tokPos;
         continue;
       }
-      if (cTok.length >= 4 && iTok.length >= 4 && (iTok.startsWith(cTok) || cTok.startsWith(iTok))) {
-        bestScore = Math.max(bestScore, 74);
+      if (
+        cTok.length >= 4 &&
+        iTok.length >= 4 &&
+        (iTok.startsWith(cTok) || cTok.startsWith(iTok) || iTok.includes(cTok) || cTok.includes(iTok))
+      ) {
+        bestScore = Math.max(bestScore, iTok.startsWith(cTok) || cTok.startsWith(iTok) ? 74 : 68);
         if (matchedTokenIndex < 0 || (tokPos >= 0 && tokPos < matchedTokenIndex)) matchedTokenIndex = tokPos;
         continue;
       }
