@@ -136,6 +136,8 @@ export interface KhataAccount {
 export interface OrderItemLine {
   itemId: string;
   name: string;
+  nativeName?: string;
+  englishName?: string;
   unit: string;
   quantity: number;
   unitPrice: number;
@@ -169,6 +171,8 @@ export interface LiveOrder {
   readyAt?: string;
   pickedUpAt?: string;
   orderLanguage?: string;
+  detectedLanguage?: string;
+  sellerLanguageCode?: string;
   voiceTranscriptNative?: string;
   voiceTranscriptEnglish?: string;
   colloquialUnitNotes?: string[];

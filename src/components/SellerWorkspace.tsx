@@ -26,6 +26,7 @@ import {
   getCountryProfile,
   getLanguageByCode,
   LANGUAGES,
+  translateItemNameToLang,
   translateOrderForSellerLanguage,
 } from '../lib/localization';
 import { compressImageFile } from '../lib/imageUtils';
@@ -483,48 +484,62 @@ export function SellerWorkspace() {
                           </div>
                         </div>
 
-                        {/* Subtle Translation Line + Optional "View Original" Toggle */}
-                        {(translated.wasCrossLingual || order.voiceTranscriptNative) && (
-                          <div className="rounded-xl bg-slate-50 px-3.5 py-2.5 text-xs">
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                              <span className="inline-flex items-center gap-1.5 font-medium text-blue-700">
-                                <Languages className="h-3.5 w-3.5 shrink-0" />
-                                Translated from {translated.sourceLangName}
-                              </span>
-                              {order.voiceTranscriptNative && (
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    setExpandedOriginal((prev) => ({
-                                      ...prev,
-                                      [order.id]: !prev[order.id],
-                                    }))
-                                  }
-                                  className="inline-flex items-center gap-1 font-semibold text-slate-600 hover:text-slate-900"
-                                >
-                                  <span>{isExpanded ? 'Hide Original' : 'View Original'}</span>
-                                  {isExpanded ? (
-                                    <ChevronUp className="h-3.5 w-3.5" />
-                                  ) : (
-                                    <ChevronDown className="h-3.5 w-3.5" />
-                                  )}
-                                </button>
+                        {/* Explicit Translation Tag + Optional "View Original" Toggle */}
+                        {(() => {
+                          const sourceLangLabel =
+                            (order.detectedLanguage || '').trim() || translated.sourceLangName;
+                          return (
+                            <div className="rounded-xl bg-slate-50 px-3.5 py-2.5 text-xs">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <span className="inline-flex items-center gap-1.5 font-medium text-blue-700">
+                                  <Languages className="h-3.5 w-3.5 shrink-0" />
+                                  <span>
+                                    Translated from {sourceLangLabel} → {sellerLangMeta.englishName}
+                                  </span>
+                                </span>
+                                {order.voiceTranscriptNative && (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setExpandedOriginal((prev) => ({
+                                        ...prev,
+                                        [order.id]: !prev[order.id],
+                                      }))
+                                    }
+                                    className="inline-flex items-center gap-1 font-semibold text-slate-600 hover:text-slate-900"
+                                  >
+                                    <span>{isExpanded ? 'Hide Original' : 'View Original'}</span>
+                                    {isExpanded ? (
+                                      <ChevronUp className="h-3.5 w-3.5" />
+                                    ) : (
+                                      <ChevronDown className="h-3.5 w-3.5" />
+                                    )}
+                                  </button>
+                                )}
+                              </div>
+
+                              {isExpanded && order.voiceTranscriptNative && (
+                                <p className="mt-2 border-t border-slate-200 pt-2 text-slate-700">
+                                  “{order.voiceTranscriptNative}”
+                                </p>
                               )}
                             </div>
+                          );
+                        })()}
 
-                            {isExpanded && order.voiceTranscriptNative && (
-                              <p className="mt-2 border-t border-slate-200 pt-2 text-slate-700">
-                                “{order.voiceTranscriptNative}”
-                              </p>
-                            )}
-                          </div>
-                        )}
-
-                        {/* MANDATORY BILINGUAL ITEM LIST (Seller Native Language + English Always Visible) */}
+                        {/* MANDATORY BILINGUAL ITEM LIST (Seller Native Script Prominently + English Directly Below) */}
                         <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 px-4">
                           {translated.translatedItems.map((item) => {
+                            const rawLine = order.items.find((orig) => orig.itemId === item.itemId);
+                            const englishName = (rawLine?.englishName || item.originalName).trim();
+                            const nativeName =
+                              order.sellerLanguageCode === sellerDisplayLang &&
+                              rawLine?.nativeName &&
+                              rawLine.nativeName.trim()
+                                ? rawLine.nativeName.trim()
+                                : translateItemNameToLang(englishName, sellerDisplayLang);
                             const showBilingual = sellerDisplayLang !== 'en';
-                            const englishLine = `${item.originalName} (${item.originalUnit})`;
+                            const englishLine = `${englishName} (${item.originalUnit})`;
                             return (
                               <div
                                 key={item.itemId}
@@ -537,7 +552,7 @@ export function SellerWorkspace() {
                                     </span>{' '}
                                     {showBilingual ? (
                                       <>
-                                        {item.translatedName}{' '}
+                                        {nativeName}{' '}
                                         <span className="font-normal text-slate-500">
                                           · {item.translatedUnit}
                                         </span>

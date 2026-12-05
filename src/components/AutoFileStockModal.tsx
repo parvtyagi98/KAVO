@@ -408,6 +408,14 @@ export function AutoFileStockModal({ open, onClose }: AutoFileStockModalProps) {
             </div>
           )}
 
+          {/* Gemini Diagnostic Banner (no silent fallback) */}
+          {extraction?.aiError && !filedSummary && (
+            <div className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-medium text-rose-700">
+              <AlertTriangle className="h-4 w-4 shrink-0 text-rose-600" />
+              <span>{extraction.aiError}</span>
+            </div>
+          )}
+
           {/* Editable Stock Filing Review Table */}
           {extraction && !filedSummary && (
             <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">

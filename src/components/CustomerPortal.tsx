@@ -11,6 +11,7 @@ import {
   Clock,
   CreditCard,
   KeyRound,
+  Languages,
   Mic,
   MicOff,
   Minus,
@@ -39,6 +40,7 @@ import {
   CITY_PRESETS,
   COUNTRY_PROFILES,
   CURRENCIES,
+  detectLanguageOffline,
   formatCurrency,
   getBcp47Locale,
   getCountryProfile,
@@ -159,7 +161,8 @@ export function CustomerPortal() {
   const [voiceCaptureMode, setVoiceCaptureMode] = useState<VoiceCaptureMode>('idle');
   const [voiceBarLevels, setVoiceBarLevels] = useState<number[]>([0.2, 0.28, 0.22, 0.3, 0.24, 0.28, 0.2]);
   const [micNotice, setMicNotice] = useState<string | null>(null);
-  const [aiKeyMissingWarning, setAiKeyMissingWarning] = useState(false);
+  const [detectedLanguage, setDetectedLanguage] = useState<string | null>(null);
+  const [aiDiagnosticError, setAiDiagnosticError] = useState<string | null>(null);
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const mediaStreamRef = useRef<MediaStream | null>(null);
@@ -287,9 +290,10 @@ export function CustomerPortal() {
     setInjectionAlert(null);
     setCustomerNote('');
     setMicNotice(null);
-    setAiKeyMissingWarning(false);
+    setDetectedLanguage(null);
+    setAiDiagnosticError(null);
     setCheckoutOpen(false);
-    setVoiceLang(activeCustomer?.preferredLanguage || language || 'hi');
+    setVoiceLang(activeCustomer?.preferredLanguage || language || 'auto');
   }, [openMerchant?.id]);
 
   const nearbyStores = useMemo(() => {
@@ -462,6 +466,7 @@ export function CustomerPortal() {
     };
 
     if (trimmedText) {
+      setDetectedLanguage(detectLanguageOffline(trimmedText, langCode));
       const instant = parseCustomerVoiceOrder(
         trimmedText,
         openMerchant.menu,
@@ -506,6 +511,7 @@ export function CustomerPortal() {
           if (parseSeqRef.current !== seq) return;
           if (fallbackTx.ok && fallbackTx.transcript) {
             setVoiceInput(fallbackTx.transcript);
+            setDetectedLanguage(detectLanguageOffline(fallbackTx.transcript, langCode));
             const fallbackParsed = parseCustomerVoiceOrder(
               fallbackTx.transcript,
               openMerchant.menu,
@@ -516,6 +522,7 @@ export function CustomerPortal() {
             setVoiceCaptureMode('idle');
             setAiEngineMode(fallbackTx.engine);
             setLastOrderEngine(fallbackTx.engine);
+            setAiDiagnosticError(null);
             applyParsed(fallbackParsed);
             return;
           }
@@ -528,7 +535,10 @@ export function CustomerPortal() {
       setVoiceCaptureMode('idle');
       setAiEngineMode(enriched.engine);
       setLastOrderEngine(enriched.engine);
-      setAiKeyMissingWarning(Boolean(enriched.apiKeyMissing));
+      setAiDiagnosticError(enriched.aiError || null);
+      if (enriched.detectedLanguage) {
+        setDetectedLanguage(enriched.detectedLanguage);
+      }
       if (enriched.injectionBlocked) {
         setParsedVoice(null);
         setVoiceParseAttempted(false);
@@ -830,7 +840,11 @@ export function CustomerPortal() {
     if (SpeechRec) {
       try {
         const rec = new SpeechRec();
-        rec.lang = getBcp47Locale(activeVoiceLang);
+        // NEVER hardcode 'en-US' — only hint a specific non-English BCP-47 locale when selected;
+        // otherwise leave rec.lang unset so live preview doesn't force English-only recognition.
+        if (activeVoiceLang && activeVoiceLang !== 'auto' && activeVoiceLang !== 'en') {
+          rec.lang = getBcp47Locale(activeVoiceLang);
+        }
         rec.interimResults = true;
         rec.continuous = true;
         rec.maxAlternatives = 1;
@@ -893,12 +907,24 @@ export function CustomerPortal() {
       ? parsedVoice.colloquialMatches.map((m) => `${m.phrase} = ${m.standardMetricLabel}`)
       : undefined;
 
+    const effectiveOrderLang =
+      voiceLang === 'auto' ? activeCustomer.preferredLanguage || 'en' : voiceLang;
+    const resolvedDetectedLang =
+      detectedLanguage ||
+      (parsedVoice?.nativeTranscript
+        ? detectLanguageOffline(parsedVoice.nativeTranscript, effectiveOrderLang)
+        : getLanguageByCode(effectiveOrderLang).englishName);
+
     const created = placeCustomerOrder({
       merchantId: openMerchant.id,
-      items: cartLines,
+      items: cartLines.map((line) => ({
+        ...line,
+        englishName: line.englishName || line.name,
+      })),
       checkoutMode,
       paymentRail: selectedRail,
-      orderLanguage: voiceLang,
+      orderLanguage: effectiveOrderLang,
+      detectedLanguage: resolvedDetectedLang,
       voiceTranscriptNative: parsedVoice?.nativeTranscript || undefined,
       voiceTranscriptEnglish: parsedVoice?.englishTranslation || undefined,
       colloquialUnitNotes: unitNotes && unitNotes.length > 0 ? unitNotes : undefined,
@@ -910,18 +936,20 @@ export function CustomerPortal() {
     });
 
     if (created) {
-      const spoken = buildOrderPlacedSpeech(voiceLang, {
+      const spoken = buildOrderPlacedSpeech(effectiveOrderLang, {
         storeName: openMerchant.storeName,
         itemCount: cartLines.length,
         total: formatCurrency(created.total, created.currencyCode),
       });
-      speakOrderPlacedOnce(spoken, voiceLang);
+      speakOrderPlacedOnce(spoken, effectiveOrderLang);
 
       setCheckoutOpen(false);
       setOpenMerchantId(null);
       setCart({});
       setVoiceCustomItems({});
       setParsedVoice(null);
+      setDetectedLanguage(null);
+      setAiDiagnosticError(null);
       setCustomerNote('');
       setActiveTab('orders_khata');
     }
@@ -1128,7 +1156,9 @@ export function CustomerPortal() {
                 <div>
                   <h2 className="text-lg font-bold text-slate-900">Speak Your Order</h2>
                   <p className="text-sm text-slate-500">
-                    Speak or type in {getLanguageByCode(voiceLang).englishName} + English — we translate for the shopkeeper.
+                    {voiceLang === 'auto'
+                      ? 'Speak or type in any language — we auto-detect and translate for the shopkeeper.'
+                      : `Speak or type in ${getLanguageByCode(voiceLang).englishName} + English (or any language) — we translate for the shopkeeper.`}
                   </p>
                 </div>
 
@@ -1139,6 +1169,7 @@ export function CustomerPortal() {
                     aria-label="Speaking language"
                     className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-800"
                   >
+                    <option value="auto">Auto-Detect (Any Language)</option>
                     {LANGUAGES.map((l) => (
                       <option key={l.code} value={l.code}>
                         {l.englishName} ({l.nativeName})
@@ -1176,7 +1207,7 @@ export function CustomerPortal() {
                     {isListening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
                     <span>
                       {voiceCaptureMode === 'transcribing'
-                        ? 'Matching Order…'
+                        ? 'Detecting & Matching…'
                         : isListening
                           ? 'Listening… Tap to Finish'
                           : 'Speak Order'}
@@ -1197,8 +1228,16 @@ export function CustomerPortal() {
                     )}
                   </button>
                   <span className="inline-flex items-center rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700">
-                    {getLanguageByCode(voiceLang).englishName} + English
+                    {voiceLang === 'auto'
+                      ? 'Auto-Detect · Any Language'
+                      : `${getLanguageByCode(voiceLang).englishName} + English`}
                   </span>
+                  {detectedLanguage && (
+                    <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800">
+                      <Languages className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                      <span>Detected: {detectedLanguage}</span>
+                    </span>
+                  )}
                   {isListening && (
                     <span className="text-xs font-medium text-slate-500">
                       Noise-filtered · auto-finishes after 5s pause
@@ -1206,28 +1245,32 @@ export function CustomerPortal() {
                   )}
                 </div>
 
-                <div className="flex flex-col gap-2 sm:flex-row">
-                  <input
-                    ref={voiceInputRef}
-                    type="text"
-                    value={voiceInput}
-                    onChange={(e) => {
-                      setVoiceInput(e.target.value);
-                      if (!e.target.value.trim()) {
-                        setVoiceParseAttempted(false);
-                        setParsedVoice(null);
-                      }
-                      if (micNotice) setMicNotice(null);
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        e.preventDefault();
-                        applyVoiceOrderToCart(voiceInput, voiceLang);
-                      }
-                    }}
-                    placeholder="Speak or type in your language + English, e.g. '2 kg atta aur 1 pav paneer add karo'..."
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none"
-                  />
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                  <div className="relative flex-1">
+                    <input
+                      ref={voiceInputRef}
+                      type="text"
+                      value={voiceInput}
+                      onChange={(e) => {
+                        setVoiceInput(e.target.value);
+                        if (!e.target.value.trim()) {
+                          setVoiceParseAttempted(false);
+                          setParsedVoice(null);
+                          setDetectedLanguage(null);
+                          setAiDiagnosticError(null);
+                        }
+                        if (micNotice) setMicNotice(null);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          applyVoiceOrderToCart(voiceInput, voiceLang);
+                        }
+                      }}
+                      placeholder="Speak or type in any language + English, e.g. '2 kg atta aur 1 pav paneer add karo'..."
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none"
+                    />
+                  </div>
                   <button
                     type="button"
                     onClick={() => applyVoiceOrderToCart(voiceInput, voiceLang)}
@@ -1296,9 +1339,10 @@ export function CustomerPortal() {
                   </div>
                 )}
 
-              {aiKeyMissingWarning && (
-                <div className="rounded-xl border border-amber-200 bg-amber-50/75 px-4 py-2 text-xs font-medium text-amber-800">
-                  AI Voice Key missing — using local keyword matcher
+              {aiDiagnosticError && (
+                <div className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-medium text-rose-700">
+                  <AlertTriangle className="h-4 w-4 shrink-0 text-rose-600" />
+                  <span>{aiDiagnosticError}</span>
                 </div>
               )}
               {micNotice && (

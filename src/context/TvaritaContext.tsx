@@ -30,10 +30,13 @@ import {
 } from '../data/seedData';
 import {
   AUTOPAY_RAIL_META,
+  detectLanguageOffline,
   formatCurrency,
   getCityPreset,
+  getLanguageByCode,
   isRtlLanguage,
   translateCustomSellerNote,
+  translateItemNameToLang,
 } from '../lib/localization';
 import {
   buildHashChainedEntries,
@@ -48,6 +51,7 @@ import {
 } from '../lib/deterministicCore';
 import {
   fetchGeminiHealth,
+  translateOrderItemsWithGeminiOrFallback,
   translatePreDebitWithGeminiOrFallback,
   type AiEngineMode,
 } from '../lib/geminiClient';
@@ -266,6 +270,7 @@ export interface PlaceOrderInput {
   checkoutMode: CheckoutMode;
   paymentRail: AutopayRailId;
   orderLanguage?: string;
+  detectedLanguage?: string;
   voiceTranscriptNative?: string;
   voiceTranscriptEnglish?: string;
   colloquialUnitNotes?: string[];
@@ -897,13 +902,36 @@ export function TvaritaProvider({ children }: { children: React.ReactNode }) {
           )
         : undefined;
 
+    const sellerLangCode = merchant.defaultLanguage || 'en';
+    const resolvedOrderLang =
+      input.orderLanguage && input.orderLanguage !== 'auto'
+        ? input.orderLanguage
+        : customer.preferredLanguage || prevSnapshot.language || 'en';
+    const resolvedDetectedLanguage =
+      (input.detectedLanguage || '').trim() ||
+      (input.voiceTranscriptNative
+        ? detectLanguageOffline(input.voiceTranscriptNative, resolvedOrderLang)
+        : getLanguageByCode(resolvedOrderLang).englishName);
+
+    // Synchronously enrich every order line with Seller native script + English (zero blank flash)
+    const enrichedItems: OrderItemLine[] = input.items.map((line) => {
+      const englishName = (line.englishName || line.name).trim();
+      const nativeName =
+        (line.nativeName || '').trim() || translateItemNameToLang(englishName, sellerLangCode);
+      return {
+        ...line,
+        englishName,
+        nativeName,
+      };
+    });
+
     const createdOrder: LiveOrder = {
       id: orderId,
       merchantId: merchant.id,
       merchantName: merchant.storeName,
       customerId: customer.id,
       customerName: customer.fullName,
-      items: input.items,
+      items: enrichedItems,
       subtotal: bill.subtotal,
       taxAmount: bill.taxAmount,
       taxLabel: bill.taxLabel,
@@ -921,7 +949,9 @@ export function TvaritaProvider({ children }: { children: React.ReactNode }) {
       stockDeducted: false,
       createdAt: nowIso,
       acceptedAt: autoAccept ? nowIso : undefined,
-      orderLanguage: input.orderLanguage || customer.preferredLanguage || prevSnapshot.language,
+      orderLanguage: resolvedOrderLang,
+      detectedLanguage: resolvedDetectedLanguage,
+      sellerLanguageCode: sellerLangCode,
       voiceTranscriptNative: input.voiceTranscriptNative,
       voiceTranscriptEnglish: input.voiceTranscriptEnglish,
       colloquialUnitNotes: input.colloquialUnitNotes,
@@ -947,7 +977,7 @@ export function TvaritaProvider({ children }: { children: React.ReactNode }) {
           input.placedVia === 'voice'
             ? `Customer Voice Order ${orderId} Received`
             : `Customer Order ${orderId} Received`,
-        detail: `${customer.fullName} · ${input.items.length} item(s) · ${bill.grandTotal} ${merchant.currencyCode} · ${
+        detail: `${customer.fullName} · ${enrichedItems.length} item(s) · ${bill.grandTotal} ${merchant.currencyCode} · ${
           autoAccept
             ? `Inventory Autopilot confirmed (PIN #${pickupPin}, ${maxItemPrep}m timer). Zero premature ledger charge or stock deduction until pickup.`
             : 'Waiting for Seller confirmation in Orders tab. Zero premature ledger charge or stock deduction.'
@@ -961,6 +991,43 @@ export function TvaritaProvider({ children }: { children: React.ReactNode }) {
         safetyLogs: [auditEvent, ...prev.safetyLogs].slice(0, 40),
       };
     });
+
+    // Dedicated cross-lingual Seller translation step (gemini-2.5-flash -> 65-item offline fallback)
+    // Runs on EVERY order (both voice and manual tap) so Seller cards always show native script + English.
+    void translateOrderItemsWithGeminiOrFallback({
+      items: enrichedItems,
+      customerNote: input.customerNote?.trim() || undefined,
+      sourceLanguage: resolvedDetectedLanguage,
+      targetLang: sellerLangCode,
+    })
+      .then((res) => {
+        setState((prev) => ({
+          ...prev,
+          orders: prev.orders.map((ord) => {
+            if (ord.id !== orderId) return ord;
+            const mergedItems = ord.items.map((it) => {
+              const matched = res.items.find((ri) => ri.itemId === it.itemId);
+              if (!matched) return it;
+              return {
+                ...it,
+                nativeName: matched.nativeName || it.nativeName,
+                englishName: matched.englishName || it.englishName || it.name,
+              };
+            });
+            return {
+              ...ord,
+              items: mergedItems,
+              sellerLanguageCode: sellerLangCode,
+              aiTranslatedNote: res.translatedNote || ord.aiTranslatedNote,
+              aiTranslatedSummary: res.summary || ord.aiTranslatedSummary,
+              aiEngineUsed: res.engine === 'gemini_live' ? 'gemini_live' : ord.aiEngineUsed,
+            };
+          }),
+        }));
+      })
+      .catch(() => {
+        // Synchronous offline dictionary nativeName + englishName already populated
+      });
 
     return createdOrder;
   };

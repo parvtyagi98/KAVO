@@ -1,6 +1,11 @@
 import type { MenuItem } from '../types/tvarita';
 import { detectPromptInjection, fromMinorUnits, toMinorUnits } from './deterministicCore';
-import type { AiEngineMode } from './geminiClient';
+import {
+  formatGeminiDiagnosticError,
+  getGeminiApiKey,
+  stripMarkdownCodeFences,
+  type AiEngineMode,
+} from './geminiClient';
 
 // ============================================================================
 // 1. TYPES FOR 3-AGENT MULTIMODAL STOCK FILING & HSN DISAMBIGUATION
@@ -44,6 +49,7 @@ export interface DisambiguatedStockRow {
 
 export interface InvoiceExtractionResult {
   engine: AiEngineMode;
+  aiError?: string;
   sourceKind: 'pdf' | 'photo' | 'sample_pdf_gst' | 'sample_photo_bill';
   sourceLabel: string;
   supplierName: string;
@@ -469,6 +475,8 @@ export async function extractInvoiceViaGeminiOrFallback(params: {
     base64Data = '';
   }
 
+  let diagnosticErrorReason: string | undefined;
+
   if (base64Data) {
     try {
       const controller = new AbortController();
@@ -486,16 +494,18 @@ export async function extractInvoiceViaGeminiOrFallback(params: {
       });
       window.clearTimeout(timeoutId);
 
-      if (response.ok) {
+      const contentType = response.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
         const data = (await response.json()) as {
           ok?: boolean;
+          reason?: string;
           engine?: AiEngineMode;
           supplierName?: string;
           invoiceNumber?: string;
           rows?: RawInvoiceLine[];
         };
 
-        if (data.ok && Array.isArray(data.rows) && data.rows.length > 0) {
+        if (response.ok && data.ok && Array.isArray(data.rows) && data.rows.length > 0) {
           const disambiguated = disambiguateInvoiceRowsWithHsn(
             data.rows,
             existingCatalog,
@@ -515,9 +525,108 @@ export async function extractInvoiceViaGeminiOrFallback(params: {
             latencyMs: Math.max(1, Math.round(performance.now() - t0)),
           };
         }
+        if (data.reason) diagnosticErrorReason = data.reason;
       }
-    } catch {
-      // Seamless fallback below
+    } catch (err) {
+      diagnosticErrorReason = err instanceof Error ? err.message : 'Network error';
+    }
+
+    // Direct gemini-2.5-flash REST fallback for Vercel static SPA deploys
+    const runtimeKey = getGeminiApiKey();
+    if (runtimeKey) {
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), 18000);
+      try {
+        const safeMime =
+          mimeType === 'application/pdf' || mimeType.startsWith('image/')
+            ? mimeType
+            : 'image/jpeg';
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(runtimeKey)}`;
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify({
+            contents: [
+              {
+                role: 'user',
+                parts: [
+                  { inlineData: { mimeType: safeMime, data: base64Data } },
+                  {
+                    text: `Extract all wholesale line items from this supplier invoice (${file.name}) in ${currencyCode}. Return supplierName, invoiceNumber, and rows with itemName, hsnCode, wholesaleUnit, quantity, unitCost, taxPercent, retailUnitHint.`,
+                  },
+                ],
+              },
+            ],
+            generationConfig: {
+              responseMimeType: 'application/json',
+              responseSchema: {
+                type: 'OBJECT',
+                properties: {
+                  supplierName: { type: 'STRING' },
+                  invoiceNumber: { type: 'STRING' },
+                  rows: {
+                    type: 'ARRAY',
+                    items: {
+                      type: 'OBJECT',
+                      properties: {
+                        itemName: { type: 'STRING' },
+                        hsnCode: { type: 'STRING' },
+                        wholesaleUnit: { type: 'STRING' },
+                        quantity: { type: 'NUMBER' },
+                        unitCost: { type: 'NUMBER' },
+                        taxPercent: { type: 'NUMBER' },
+                        retailUnitHint: { type: 'STRING' },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          }),
+        });
+        window.clearTimeout(timeoutId);
+
+        if (res.ok) {
+          const json = (await res.json()) as {
+            candidates?: { content?: { parts?: { text?: string }[] } }[];
+          };
+          const raw = stripMarkdownCodeFences(json.candidates?.[0]?.content?.parts?.[0]?.text || '');
+          if (raw) {
+            const parsed = JSON.parse(raw) as {
+              supplierName?: string;
+              invoiceNumber?: string;
+              rows?: RawInvoiceLine[];
+            };
+            if (Array.isArray(parsed.rows) && parsed.rows.length > 0) {
+              const disambiguated = disambiguateInvoiceRowsWithHsn(
+                parsed.rows,
+                existingCatalog,
+                currencyCode
+              );
+              const guard = validateStockFilingRows(disambiguated, currencyCode);
+              return {
+                engine: 'gemini_live',
+                sourceKind: isPdf ? 'pdf' : 'photo',
+                sourceLabel: file.name,
+                supplierName: parsed.supplierName || 'Verified Wholesale Supplier',
+                invoiceNumber:
+                  parsed.invoiceNumber || `INV-${Date.now().toString(36).slice(-4).toUpperCase()}`,
+                rows: disambiguated,
+                guardrailPassed: guard.passed,
+                guardrailWarnings: guard.warnings,
+                totalWholesaleValue: guard.totalWholesaleValue,
+                latencyMs: Math.max(1, Math.round(performance.now() - t0)),
+              };
+            }
+          }
+        } else {
+          diagnosticErrorReason = `${res.status} ${res.statusText || 'API Error'}`;
+        }
+      } catch (err) {
+        window.clearTimeout(timeoutId);
+        diagnosticErrorReason = err instanceof Error ? err.message : 'Network error';
+      }
     }
   }
 
@@ -532,6 +641,7 @@ export async function extractInvoiceViaGeminiOrFallback(params: {
 
   return {
     engine: 'deterministic_fallback',
+    aiError: formatGeminiDiagnosticError(diagnosticErrorReason || 'Missing API Key'),
     sourceKind: isPdf ? 'pdf' : 'photo',
     sourceLabel: file.name,
     supplierName: `${fallbackPreset.supplierName} (Offline OCR Fallback)`,

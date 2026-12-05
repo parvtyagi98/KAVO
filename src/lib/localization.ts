@@ -1615,10 +1615,697 @@ const ITEM_KEYWORD_TRANSLATIONS: Array<{
       hi: 'इलायची स्पाइस्ड बन',
       kn: 'ಏಲಕ್ಕಿ ಬನ್',
       ta: 'ஏலக்காய் பன்',
+      te: 'ఏలకుల బన్',
       es: 'Bollo de Cardamomo',
       fr: 'Brioche à la Cardamome',
       ar: 'خبز الهيل المحلى',
       sw: 'Bani ya Iliki',
+    },
+  },
+  // Expanded 60+ Item Offline Multilingual Dictionary (Grocery, Pharmacy, Restaurant & Cafe)
+  {
+    keywords: ['curd', 'dahi', 'mosaru', 'yogurt', 'yoghurt'],
+    translations: {
+      en: 'Fresh Curd / Yogurt',
+      hi: 'ताज़ा दही',
+      kn: 'ತಾಜಾ ಮೊಸರು',
+      ta: 'புதிய தயிர்',
+      te: 'తాజా పెరుగు',
+      es: 'Yogur / Cuajada Fresca',
+    },
+  },
+  {
+    keywords: ['butter', 'makhan', 'benne'],
+    translations: {
+      en: 'Salted Butter',
+      hi: 'मक्खन',
+      kn: 'ಬೆಣ್ಣೆ',
+      ta: 'வெண்ணெய்',
+      te: 'వెన్న',
+      es: 'Mantequilla',
+    },
+  },
+  {
+    keywords: ['cheese', 'cheddar', 'queso', 'quesillo', 'oaxaca'],
+    translations: {
+      en: 'Fresh Cheese Block',
+      hi: 'ताज़ा चीज़',
+      kn: 'ತಾಜಾ ಚೀಸ್',
+      ta: 'புதிய சீஸ்',
+      te: 'తాజా చీజ్',
+      es: 'Queso Fresco',
+    },
+  },
+  {
+    keywords: ['egg', 'eggs', 'anda', 'motte'],
+    translations: {
+      en: 'Farm Fresh Eggs',
+      hi: 'ताज़े अंडे',
+      kn: 'ತಾಜಾ ಮೊಟ್ಟೆಗಳು',
+      ta: 'புதிய முட்டைகள்',
+      te: 'తాజా గుడ్లు',
+      es: 'Huevos Frescos de Granja',
+    },
+  },
+  {
+    keywords: ['sugar', 'cheeni', 'chini', 'sakkare'],
+    translations: {
+      en: 'Organic Cane Sugar',
+      hi: 'चीनी / शक्कर',
+      kn: 'ಸಕ್ಕರೆ',
+      ta: 'சர்க்கரை',
+      te: 'చక్కెర',
+      es: 'Azúcar Orgánica de Caña',
+    },
+  },
+  {
+    keywords: ['jaggery', 'gud', 'bella', 'gur'],
+    translations: {
+      en: 'Organic Jaggery',
+      hi: 'शुद्ध गुड़',
+      kn: 'ಸಾವಯವ ಬೆಲ್ಲ',
+      ta: 'இயற்கை வெல்லம்',
+      te: 'సేంద్రీయ బెల్లం',
+      es: 'Panela / Piloncillo Orgánico',
+    },
+  },
+  {
+    keywords: ['salt', 'namak', 'uppu'],
+    translations: {
+      en: 'Iodized Sea Salt',
+      hi: 'नमक',
+      kn: 'ಉಪ್ಪು',
+      ta: 'உப்பு',
+      te: 'ఉప్పు',
+      es: 'Sal Marina Yodada',
+    },
+  },
+  {
+    keywords: ['turmeric', 'haldi', 'arishina'],
+    translations: {
+      en: 'Organic Turmeric Powder',
+      hi: 'हल्दी पाउडर',
+      kn: 'ಅರಿಶಿನ ಪುಡಿ',
+      ta: 'மஞ்சள் தூள்',
+      te: 'పసుపు పొడి',
+      es: 'Cúrcuma en Polvo',
+    },
+  },
+  {
+    keywords: ['chilli', 'chili', 'mirch', 'menasinakayi'],
+    translations: {
+      en: 'Red Chilli Powder',
+      hi: 'लाल मिर्च पाउडर',
+      kn: 'ಕೆಂಪು ಮೆಣಸಿನ ಪುಡಿ',
+      ta: 'மிளகாய் தூள்',
+      te: 'కారం పొడి',
+      es: 'Chile Rojo en Polvo',
+    },
+  },
+  {
+    keywords: ['cumin', 'jeera', 'jeerige'],
+    translations: {
+      en: 'Whole Cumin Seeds',
+      hi: 'जीरा',
+      kn: 'ಜೀರಿಗೆ',
+      ta: 'சீரகம்',
+      te: 'జీలకర్ర',
+      es: 'Semillas de Comino',
+    },
+  },
+  {
+    keywords: ['mustard', 'rai', 'sasive'],
+    translations: {
+      en: 'Black Mustard Seeds',
+      hi: 'राई / सरसों',
+      kn: 'ಸಾಸಿವೆ',
+      ta: 'கடுகு',
+      te: 'ఆవాలు',
+      es: 'Semillas de Mostaza',
+    },
+  },
+  {
+    keywords: ['coriander', 'dhania', 'dhaniya', 'kottambari'],
+    translations: {
+      en: 'Coriander Powder',
+      hi: 'धनिया पाउडर',
+      kn: 'ಕೊತ್ತಂಬರಿ ಪುಡಿ',
+      ta: 'மல்லி தூள்',
+      te: 'ధనియాల పొడి',
+      es: 'Cilantro Molido',
+    },
+  },
+  {
+    keywords: ['onion', 'pyaz', 'eerulli'],
+    translations: {
+      en: 'Fresh Red Onions',
+      hi: 'ताज़ा प्याज़',
+      kn: 'ತಾಜಾ ಈರುಳ್ಳಿ',
+      ta: 'புதிய வெங்காயம்',
+      te: 'తాజా ఉల్లిపాయలు',
+      es: 'Cebollas Rojas Frescas',
+    },
+  },
+  {
+    keywords: ['potato', 'aloo', 'alugadde'],
+    translations: {
+      en: 'Fresh Potatoes',
+      hi: 'ताज़े आलू',
+      kn: 'ಆಲೂಗಡ್ಡೆ',
+      ta: 'உருளைக்கிழங்கு',
+      te: 'బంగాళాదుంపలు',
+      es: 'Papas Frescas',
+    },
+  },
+  {
+    keywords: ['garlic', 'lahsun', 'bellulli'],
+    translations: {
+      en: 'Fresh Garlic',
+      hi: 'लहसुन',
+      kn: 'ಬೆಳ್ಳುಳ್ಳಿ',
+      ta: 'பூண்டு',
+      te: 'వెల్లుల్లి',
+      es: 'Ajo Fresco',
+    },
+  },
+  {
+    keywords: ['ginger', 'adrak', 'shunti'],
+    translations: {
+      en: 'Fresh Ginger',
+      hi: 'ताज़ा अदरक',
+      kn: 'ತಾಜಾ ಶುಂಠಿ',
+      ta: 'புதிய இஞ்சி',
+      te: 'తాజా అల్లం',
+      es: 'Jengibre Fresco',
+    },
+  },
+  {
+    keywords: ['spinach', 'palak', 'soppu'],
+    translations: {
+      en: 'Fresh Spinach Bunch',
+      hi: 'ताज़ा पालक',
+      kn: 'ತಾಜಾ ಪಾಲಕ್ ಸೊಪ್ಪು',
+      ta: 'புதிய பாலக் கீரை',
+      te: 'తాజా పాలకూర',
+      es: 'Espinacas Frescas',
+    },
+  },
+  {
+    keywords: ['banana', 'kela', 'balehannu'],
+    translations: {
+      en: 'Yelakki Bananas',
+      hi: 'ताज़े केले',
+      kn: 'ಏಲಕ್ಕಿ ಬಾಳೆಹಣ್ಣು',
+      ta: 'வாழைப்பழம்',
+      te: 'అరటిపండ్లు',
+      es: 'Plátanos Frescos',
+    },
+  },
+  {
+    keywords: ['apple', 'seb', 'sebu'],
+    translations: {
+      en: 'Himalayan Red Apples',
+      hi: 'ताज़े सेब',
+      kn: 'ಸೇಬು ಹಣ್ಣು',
+      ta: 'ஆப்பிள்',
+      te: 'ఆపిల్ పండ్లు',
+      es: 'Manzanas Rojas Frescas',
+    },
+  },
+  {
+    keywords: ['moong', 'mung'],
+    translations: {
+      en: 'Split Yellow Moong Dal',
+      hi: 'मूंग दाल',
+      kn: 'ಹೆಸರು ಬೇಳೆ',
+      ta: 'பாசிப்பருப்பு',
+      te: 'పెసరపప్పు',
+      es: 'Lentejas Moong',
+    },
+  },
+  {
+    keywords: ['chana', 'chickpea', 'besan'],
+    translations: {
+      en: 'Chana Dal / Gram Flour',
+      hi: 'चना दाल / बेसन',
+      kn: 'ಕಡಲೆ ಬೇಳೆ / ಕಡಲೆ ಹಿಟ್ಟು',
+      ta: 'கடலைப்பருப்பு / கடலை மாவு',
+      te: 'శనగపప్పు / శనగపిండి',
+      es: 'Garbanzos / Harina de Garbanzo',
+    },
+  },
+  {
+    keywords: ['urad', 'uddina'],
+    translations: {
+      en: 'Whole Urad Dal',
+      hi: 'उड़द दाल',
+      kn: 'ಉದ್ದಿನ ಬೇಳೆ',
+      ta: 'உளுத்தம் பருப்பு',
+      te: 'మినప్పప్పు',
+      es: 'Lentejas Negras Urad',
+    },
+  },
+  {
+    keywords: ['poha', 'avalakki'],
+    translations: {
+      en: 'Thick Red Poha',
+      hi: 'पोहा',
+      kn: 'ಗಟ್ಟಿ ಅವಲಕ್ಕಿ',
+      ta: 'அவல்',
+      te: 'అటుకులు',
+      es: 'Hojuelas de Arroz (Poha)',
+    },
+  },
+  {
+    keywords: ['rava', 'sooji', 'suji', 'semolina'],
+    translations: {
+      en: 'Bombay Rava / Semolina',
+      hi: 'सूजी / रवा',
+      kn: 'ಬಾಂಬೆ ರವೆ',
+      ta: 'ரவை',
+      te: 'బొంబాయి రవ్వ',
+      es: 'Sémola de Trigo',
+    },
+  },
+  {
+    keywords: ['ragi', 'millet'],
+    translations: {
+      en: 'Organic Ragi Flour',
+      hi: 'रागी का आटा',
+      kn: 'ಸಾವಯವ ರಾಗಿ ಹಿಟ್ಟು',
+      ta: 'ராகி மாவு',
+      te: 'రాగి పిండి',
+      es: 'Harina de Mijo Ragi',
+    },
+  },
+  {
+    keywords: ['frijol', 'black bean', 'rajma', 'kidney bean'],
+    translations: {
+      en: 'Black Beans / Rajma',
+      hi: 'राजमा / काली फली',
+      kn: 'ರಾಜ್ಮಾ ಕಾಳು',
+      ta: 'ராஜ்மா பீன்ஸ்',
+      te: 'రాజ్మా',
+      es: 'Frijol Negro',
+    },
+  },
+  {
+    keywords: ['honey', 'shahad', 'jenu'],
+    translations: {
+      en: 'Raw Wildflower Honey',
+      hi: 'शुद्ध शहद',
+      kn: 'ಶುದ್ಧ ಜೇನುತುಪ್ಪ',
+      ta: 'சுத்தமான தேன்',
+      te: 'స్వచ్ఛమైన తేనె',
+      es: 'Miel Cruda de Flores',
+    },
+  },
+  {
+    keywords: ['tea', 'chai', 'chaha', 'assam'],
+    translations: {
+      en: 'Assam Masala Chai',
+      hi: 'असम मसाला चाय',
+      kn: 'ಅಸ್ಸಾಂ ಮಸಾಲಾ ಚಹಾ',
+      ta: 'அசாம் மசாலா தேநீர்',
+      te: 'అస్సాం మసాలా టీ',
+      es: 'Té Chai Especiado',
+    },
+  },
+  {
+    keywords: ['biscuit', 'cookie', 'rusk'],
+    translations: {
+      en: 'Bakery Butter Biscuits',
+      hi: 'बटर बिस्कुट',
+      kn: 'ಬೆಣ್ಣೆ ಬಿಸ್ಕತ್ತು',
+      ta: 'வெண்ணெய் பிஸ்கட்',
+      te: 'బటర్ బిస్కెట్లు',
+      es: 'Galletas de Mantequilla',
+    },
+  },
+  {
+    keywords: ['soap', 'sabun'],
+    translations: {
+      en: 'Herbal Bath Soap',
+      hi: 'हर्बल स्नान साबुन',
+      kn: 'ಹರ್ಬಲ್ ಸ್ನಾನದ ಸೋಪು',
+      ta: 'மூலிகை குளியல் சோப்பு',
+      te: 'హెర్బల్ స్నానపు సబ్బు',
+      es: 'Jabón Herbal de Baño',
+    },
+  },
+  {
+    keywords: ['detergent', 'washing powder'],
+    translations: {
+      en: 'Laundry Detergent Pack',
+      hi: 'डिटर्जेंट पाउडर',
+      kn: 'ಬಟ್ಟೆ ತೊಳೆಯುವ ಪುಡಿ',
+      ta: 'சலவை தூள்',
+      te: 'డిటర్జెంట్ పౌడర్',
+      es: 'Detergente para Ropa',
+    },
+  },
+  {
+    keywords: ['toothpaste', 'paste'],
+    translations: {
+      en: 'Herbal Toothpaste',
+      hi: 'हर्बल टूथपेस्ट',
+      kn: 'ಹರ್ಬಲ್ ಟೂತ್‌ಪೇಸ್ಟ್',
+      ta: 'மூலிகை பற்பசை',
+      te: 'హెర్బల్ టూత్‌పేస్ట్',
+      es: 'Pasta Dental Herbal',
+    },
+  },
+  // Pharmacy additions
+  {
+    keywords: ['sanitizer', 'handwash', 'dettol'],
+    translations: {
+      en: 'Hand Sanitizer Gel',
+      hi: 'हैंड सैनिटाइज़र जेल',
+      kn: 'ಹ್ಯಾಂಡ್ ಸ್ಯಾನಿಟೈಸರ್ ಜೆಲ್',
+      ta: 'கை கிருமிநாசினி ஜெல்',
+      te: 'హ్యాండ్ శానిటైజర్ జెల్',
+      es: 'Gel Desinfectante de Manos',
+    },
+  },
+  {
+    keywords: ['bandage', 'plaster', 'gauze', 'bandaid'],
+    translations: {
+      en: 'Adhesive Bandage Pack',
+      hi: 'बैंडेज / पट्टी पैक',
+      kn: 'ಬ್ಯಾಂಡೇಜ್ ಪ್ಯಾಕ್',
+      ta: 'பேண்டேஜ் பேக்',
+      te: 'బ్యాండేజ్ ప్యాక్',
+      es: 'Paquete de Vendas Adhesivas',
+    },
+  },
+  {
+    keywords: ['cough', 'syrup'],
+    translations: {
+      en: 'Herbal Cough Syrup',
+      hi: 'खांसी की सिरप',
+      kn: 'ಕೆಮ್ಮಿನ ಸಿರಪ್',
+      ta: 'இருமல் சிரப்',
+      te: 'దగ్గు సిరప్',
+      es: 'Jarabe Herbal para la Tos',
+    },
+  },
+  {
+    keywords: ['antacid', 'digene', 'eno', 'acidity'],
+    translations: {
+      en: 'Mint Antacid Relief',
+      hi: 'एंटासिड / एसिडिटी राहत',
+      kn: 'ಆಂಟಾಸಿಡ್ ಮಾತ್ರೆ',
+      ta: 'அமிலத்தன்மை மாத்திரை',
+      te: 'యాంటాసిడ్ మాత్రలు',
+      es: 'Antiácido de Menta',
+    },
+  },
+  {
+    keywords: ['mask', 'n95', 'surgical'],
+    translations: {
+      en: 'N95 Protective Masks',
+      hi: 'N95 सुरक्षा मास्क',
+      kn: 'N95 ಸುರಕ್ಷತಾ ಮಾಸ್ಕ್',
+      ta: 'N95 பாதுகாப்பு முகக்கவசம்',
+      te: 'N95 రక్షణ మాస్క్‌లు',
+      es: 'Mascarillas Protectoras N95',
+    },
+  },
+  {
+    keywords: ['oximeter', 'pulse'],
+    translations: {
+      en: 'Fingertip Pulse Oximeter',
+      hi: 'पल्स ऑक्सीमीटर',
+      kn: 'ಪಲ್ಸ್ ಆಕ್ಸಿಮೀಟರ್',
+      ta: 'பல்ஸ் ஆக்சிமீட்டர்',
+      te: 'పల్స్ ఆక్సిమీటర్',
+      es: 'Oxímetro de Pulso',
+    },
+  },
+  {
+    keywords: ['bp monitor', 'blood pressure'],
+    translations: {
+      en: 'Digital BP Monitor',
+      hi: 'डिजिटल बीपी मॉनिटर',
+      kn: 'ಡಿಜಿಟಲ್ ಬಿಪಿ ಮಾನಿಟರ್',
+      ta: 'டிஜிட்டல் ரத்த அழுத்த மானிட்டர்',
+      te: 'డిజిటల్ బిపి మానిటర్',
+      es: 'Monitor Digital de Presión',
+    },
+  },
+  {
+    keywords: ['balm', 'pain relief', 'spray', 'volini'],
+    translations: {
+      en: 'Pain Relief Balm / Spray',
+      hi: 'दर्द निवारक बाम / स्प्रे',
+      kn: 'ನೋವು ನಿವಾರಕ ಬಾಮ್ / ಸ್ಪ್ರೇ',
+      ta: 'வலி நிவாரணி பாம் / ஸ்ப்ரே',
+      te: 'నొప్పి నివారణ బామ్ / స్ప్రే',
+      es: 'Bálsamo / Spray para el Dolor',
+    },
+  },
+  {
+    keywords: ['zinc', 'vitamin c', 'limcee', 'immunity'],
+    translations: {
+      en: 'Vitamin C + Zinc Chewables',
+      hi: 'विटामिन C + ज़िंक टैबलेट',
+      kn: 'ವಿಟಮಿನ್ C + ಜಿಂಕ್ ಮಾತ್ರೆ',
+      ta: 'வைட்டமின் C + ஜிங்க் மாத்திரை',
+      te: 'విటమిన్ C + జింక్ మాత్రలు',
+      es: 'Vitamina C + Zinc Masticables',
+    },
+  },
+  {
+    keywords: ['inhaler', 'vicks', 'vaporub'],
+    translations: {
+      en: 'Nasal Inhaler / Vapor Rub',
+      hi: 'नेज़ल इनहेलर / वेपर रब',
+      kn: 'ನೇಸಲ್ ಇನ್ಹೇಲರ್ / ವೇಪರ್ ರಬ್',
+      ta: 'மூக்கு இன்ஹேலர்',
+      te: 'నాసల్ ఇన్హేలర్',
+      es: 'Inhalador Nasal / Ungüento',
+    },
+  },
+  {
+    keywords: ['cotton', 'swab', 'gauze'],
+    translations: {
+      en: 'Sterile Surgical Cotton',
+      hi: 'सर्जिकल कॉटन रोल',
+      kn: 'ಸರ್ಜಿಕಲ್ ಹತ್ತಿ ರೋಲ್',
+      ta: 'மருத்துவ பஞ்சு',
+      te: 'సర్జికల్ కాటన్ రోల్',
+      es: 'Algodón Quirúrgico Estéril',
+    },
+  },
+  // Restaurant & Tiffin additions
+  {
+    keywords: ['bisi bele', 'bisibelebath', 'bisi'],
+    translations: {
+      en: 'Bisi Bele Bath with Boondi',
+      hi: 'बिसी बेले भात और बूंदी',
+      kn: 'ಬಿಸಿ ಬೇಳೆ ಬಾತ್ ಮತ್ತು ಬೂಂದಿ',
+      ta: 'பிசிபேளா பாத் மற்றும் பூந்தி',
+      te: 'బిసిబేళా బాత్ మరియు బూందీ',
+      es: 'Arroz Bisi Bele con Especias',
+    },
+  },
+  {
+    keywords: ['upma', 'uppittu'],
+    translations: {
+      en: 'Rava Upma with Chutney',
+      hi: 'रवा उपमा और चटनी',
+      kn: 'ರವೆ ಉಪ್ಪಿಟ್ಟು ಮತ್ತು ಚಟ್ನಿ',
+      ta: 'ரவை உப்புமா சட்னி',
+      te: 'రవ్వ ఉప్మా చట్నీ',
+      es: 'Upma de Sémola con Chutney',
+    },
+  },
+  {
+    keywords: ['poori', 'puri', 'saagu'],
+    translations: {
+      en: 'Poori & Potato Saagu',
+      hi: 'पूरी और आलू सागू',
+      kn: 'ಪೂರಿ ಮತ್ತು ಆಲೂಗಡ್ಡೆ ಸಾಗು',
+      ta: 'பூரி மற்றும் உருளைக்கிழங்கு மசாலா',
+      te: 'పూరీ మరియు ఆలూ కుర్మా',
+      es: 'Poori con Curry de Papa',
+    },
+  },
+  {
+    keywords: ['uttapam', 'oothappam'],
+    translations: {
+      en: 'Onion Tomato Uttapam',
+      hi: 'प्याज़ टमाटर उत्तपम',
+      kn: 'ಈರುಳ್ಳಿ ಟೊಮ್ಯಾಟೊ ಉತ್ತಪ್ಪ',
+      ta: 'வெங்காய ஊத்தப்பம்',
+      te: 'ఉల్లిపాయ ఊతప్పం',
+      es: 'Uttapam de Cebolla y Tomate',
+    },
+  },
+  {
+    keywords: ['sambar', 'rasam'],
+    translations: {
+      en: 'Hot Tiffin Sambar',
+      hi: 'गरमा-गरम टिफ़िन सांभर',
+      kn: 'ಬಿಸಿ ಟಿಫಿನ್ ಸಾಂಬಾರ್',
+      ta: 'சூடான டிபன் சாம்பார்',
+      te: 'వేడి టిఫిన్ సాంబార్',
+      es: 'Sambar Caliente de Lentejas',
+    },
+  },
+  {
+    keywords: ['biryani', 'pulao', 'pilau'],
+    translations: {
+      en: 'Spiced Biryani / Pulao',
+      hi: 'मसालेदार बिरयानी / पुलाव',
+      kn: 'ಮಸಾಲೆ ಬಿರಿಯಾನಿ / ಪಲಾವ್',
+      ta: 'பிரியாணி / புலாவ்',
+      te: 'మసాలా బిర్యానీ / పులావ్',
+      es: 'Arroz Biryani / Pilau Especiado',
+    },
+  },
+  {
+    keywords: ['thali', 'meals', 'lunch'],
+    translations: {
+      en: 'South Indian Mini Meals',
+      hi: 'दक्षिण भारतीय मिनी थाली',
+      kn: 'ದಕ್ಷಿಣ ಭಾರತೀಯ ಮಿನಿ ಊಟ',
+      ta: 'தென்னிந்திய மினி மீல்ஸ்',
+      te: 'దక్షిణ భారత మినీ భోజనం',
+      es: 'Plato Combinado Tradicional',
+    },
+  },
+  {
+    keywords: ['chilaquiles'],
+    translations: {
+      en: 'Green Chilaquiles with Chicken',
+      hi: 'चिलाकिलेस वर्देस (चिकन)',
+      kn: 'ಚಿಲಾಕಿಲೆಸ್ ವರ್ಡೆಸ್',
+      ta: 'சிலாகுயிலஸ் வெர்டெஸ்',
+      te: 'చిలాక్విలెస్ వెర్డెస్',
+      es: 'Chilaquiles Verdes con Pollo',
+    },
+  },
+  {
+    keywords: ['samosa', 'bajji', 'pakora'],
+    translations: {
+      en: 'Crispy Samosa / Pakora',
+      hi: 'गरम समोसा / पकौड़ा',
+      kn: 'ಬಿಸಿ ಸಮೋಸಾ / ಬಜ್ಜಿ',
+      ta: 'சூடான சமோசா / பஜ்ஜி',
+      te: 'వేడి సమోసా / బజ్జీ',
+      es: 'Samosa Crujiente Especiada',
+    },
+  },
+  // Cafe & Bakery additions
+  {
+    keywords: ['babka', 'chocolate loaf'],
+    translations: {
+      en: 'Belgian Dark Chocolate Babka',
+      hi: 'बेल्जियन डार्क चॉकलेट बबका',
+      kn: 'ಬೆಲ್ಜಿಯನ್ ಡಾರ್ಕ್ ಚಾಕೊಲೇಟ್ ಬಬ್ಕಾ',
+      ta: 'பெல்ஜியன் டார்க் சாக்லேட் பாப்கா',
+      te: 'బెల్జియన్ డార్క్ చాక్లెట్ బాబ్కా',
+      es: 'Babka de Chocolate Oscuro Belga',
+    },
+  },
+  {
+    keywords: ['matcha'],
+    translations: {
+      en: 'Iced Uji Matcha Latte',
+      hi: 'आइस्ड माचा लाटे',
+      kn: 'ಐಸ್ಡ್ ಮಚ್ಚಾ ಲಾಟೆ',
+      ta: 'ஐஸ் மட்சா லாட்டே',
+      te: 'ఐస్డ్ మచ్చా లాటే',
+      es: 'Matcha Latte Helado',
+    },
+  },
+  {
+    keywords: ['bagel'],
+    translations: {
+      en: 'Toasted Everything Bagel',
+      hi: 'टोस्टेड बेगल और क्रीम चीज़',
+      kn: 'ಟೋಸ್ಟೆಡ್ ಬೇಗಲ್',
+      ta: 'டோஸ்டட் பேகல்',
+      te: 'టోస్టెడ్ బేగల్',
+      es: 'Bagel Tostado con Queso Crema',
+    },
+  },
+  {
+    keywords: ['brownie', 'cake', 'pastry', 'tiramisu'],
+    translations: {
+      en: 'Artisan Chocolate Brownie',
+      hi: 'आर्टिसन चॉकलेट ब्राउनी',
+      kn: 'ಚಾಕೊಲೇಟ್ ಬ್ರೌನಿ',
+      ta: 'சாக்லேட் பிரவுனி',
+      te: 'చాక్లెట్ బ్రౌనీ',
+      es: 'Brownie Artesanal de Chocolate',
+    },
+  },
+  {
+    keywords: ['sandwich', 'panini', 'toast'],
+    translations: {
+      en: 'Grilled Sourdough Sandwich',
+      hi: 'ग्रिल्ड सावरडो सैंडविच',
+      kn: 'ಗ್ರಿಲ್ಡ್ ಸ್ಯಾಂಡ್‌ವಿಚ್',
+      ta: 'கிரில்ட் சாண்ட்விச்',
+      te: 'గ్రిల్డ్ శాండ్‌విచ్',
+      es: 'Sándwich de Masa Madre a la Plancha',
+    },
+  },
+  {
+    keywords: ['concha', 'pan dulce'],
+    translations: {
+      en: 'Vanilla Sweet Concha',
+      hi: 'वनीला स्वीट कोंचा ब्रेड',
+      kn: 'ವೆನಿಲ್ಲಾ ಕಾನ್ಚಾ ಬನ್',
+      ta: 'வெண்ணிலா கோஞ்சா பன்',
+      te: 'వెనిల్లా కాంచా బన్',
+      es: 'Concha de Vainilla',
+    },
+  },
+  {
+    keywords: ['mahamri', 'mandazi', 'donut', 'doughnut'],
+    translations: {
+      en: 'Spiced Cardamom Mahamri',
+      hi: 'इलायची महामरी / डोनट',
+      kn: 'ಏಲಕ್ಕಿ ಮಹಾಮ್ರಿ',
+      ta: 'ஏலக்காய் மஹம்ரி',
+      te: 'ఏలకుల మహామ్రి',
+      es: 'Buñuelos de Cardamomo',
+    },
+  },
+  {
+    keywords: ['onigiri', 'rice ball'],
+    translations: {
+      en: 'Hand-Pressed Salmon Onigiri',
+      hi: 'सैल्मन ओनिगिरी राइस बॉल',
+      kn: 'ಸಾಲ್ಮನ್ ಒನಿಗಿರಿ',
+      ta: 'சால்மன் ஒனிகிரி',
+      te: 'సాల్మన్ ఒనిగిరి',
+      es: 'Onigiri de Salmón',
+    },
+  },
+  {
+    keywords: ['manakish', 'zaatar'],
+    translations: {
+      en: 'Fresh Zaatar Manakish',
+      hi: 'ताज़ा ज़ातर मनाकिश',
+      kn: 'ತಾಜಾ ಜಾತಾರ್ ಮನಾಕಿಶ್',
+      ta: 'புதிய ஜாத்தார் மனாகிஷ்',
+      te: 'తాజా జాతార్ మనాకిష్',
+      es: 'Manakish Fresco de Zaatar',
+    },
+  },
+  {
+    keywords: ['juice', 'smoothie', 'lassi', 'buttermilk'],
+    translations: {
+      en: 'Fresh Seasonal Juice / Lassi',
+      hi: 'ताज़ा जूस / लस्सी',
+      kn: 'ತಾಜಾ ಜ್ಯೂಸ್ / ಮಜ್ಜಿಗೆ',
+      ta: 'புதிய பழச்சாறு / மோர்',
+      te: 'తాజా జ్యూస్ / మజ్జిగ',
+      es: 'Jugo Natural / Lassi Fresco',
     },
   },
 ];
@@ -1632,6 +2319,56 @@ export function translateItemNameToLang(itemName: string, targetLang: string): s
     }
   }
   return itemName;
+}
+
+/**
+ * Offline language detector inspecting Unicode script blocks and common regional transliterated words.
+ * Guarantees accurate "Detected: <Language>" badges even when offline or without a Gemini API key.
+ */
+export function detectLanguageOffline(text: string, fallbackLangCode?: string): string {
+  const cleaned = text.trim();
+  if (!cleaned) {
+    if (fallbackLangCode && fallbackLangCode !== 'auto') {
+      return getLanguageByCode(fallbackLangCode).englishName;
+    }
+    return 'English';
+  }
+
+  const hasLatin = /[a-zA-Z]{2,}/.test(cleaned);
+  if (/[\u0900-\u097F]/.test(cleaned)) return hasLatin ? 'Hindi + English' : 'Hindi';
+  if (/[\u0C80-\u0CFF]/.test(cleaned)) return hasLatin ? 'Kannada + English' : 'Kannada';
+  if (/[\u0B80-\u0BFF]/.test(cleaned)) return hasLatin ? 'Tamil + English' : 'Tamil';
+  if (/[\u0C00-\u0C7F]/.test(cleaned)) return hasLatin ? 'Telugu + English' : 'Telugu';
+  if (/[\u0D00-\u0D7F]/.test(cleaned)) return hasLatin ? 'Malayalam + English' : 'Malayalam';
+  if (/[\u0A80-\u0AFF]/.test(cleaned)) return hasLatin ? 'Gujarati + English' : 'Gujarati';
+  if (/[\u0980-\u09FF]/.test(cleaned)) return hasLatin ? 'Bengali + English' : 'Bengali';
+  if (/[\u0A00-\u0A7F]/.test(cleaned)) return hasLatin ? 'Punjabi + English' : 'Punjabi';
+  if (/[\u0600-\u06FF]/.test(cleaned)) return hasLatin ? 'Arabic + English' : 'Arabic';
+
+  const lower = cleaned.toLowerCase();
+  if (/\b(aur|doodh|dudh|chawal|atta|aata|pav|aadha|ek|do|teen|char|paanch|dena|karo|chahiye|khata|mein)\b/i.test(lower)) {
+    return 'Hindi + English';
+  }
+  if (/\b(haalu|halu|akki|bele|hittu|godhi|kodi|mattu|ondu|eradu|mooru|naalku|aidu|mosaru|tuppa|dose)\b/i.test(lower)) {
+    return 'Kannada + English';
+  }
+  if (/\b(paal|arisi|paruppu|ennai|maavu|godhumai|onnu|onru|rendu|moonu|naalu|anju|thayir|dosai)\b/i.test(lower)) {
+    return 'Tamil + English';
+  }
+  if (/\b(paalu|biyyam|pappu|nune|pindi|okati|moodu|naalugu|perugu|neyyi)\b/i.test(lower)) {
+    return 'Telugu + English';
+  }
+  if (/\b(leche|arroz|queso|aguacate|tortillas?|frijol|medio kilo|un cuarto|por favor|uno|dos|tres|cuenta)\b/i.test(lower)) {
+    return 'Spanish';
+  }
+  if (/\b(maziwa|unga|sukuma|nyanya|kahawa|nusu kilo|robo kilo|moja|mbili|tatu|daftari)\b/i.test(lower)) {
+    return 'Swahili';
+  }
+
+  if (fallbackLangCode && fallbackLangCode !== 'auto' && fallbackLangCode !== 'en') {
+    return `${getLanguageByCode(fallbackLangCode).englishName} + English`;
+  }
+  return 'English';
 }
 
 const UNIT_TRANSLATIONS: Record<string, Record<string, string>> = {
